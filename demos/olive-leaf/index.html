@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olive leaf scan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a farmer's morning round, warm and plain; the model's doubt shown honestly
+   IDEA: walking an olive grove with a phone that photographs a branch and diagnoses its leaves
+   PICTURE: first-person 3D grove; a phone rises, splits the photo into leaf crops, classifies each, then averages
+   COLOUR and TYPE: dry soil, silver-green olive leaves, sky; status green / amber / brick red; Manrope
+   LAYOUT: short title, wide grove view with phone + map inside, controls beneath */
+:root{color-scheme:light dark;--bg:light-dark(#eeeee6,#141711);--ink:light-dark(#1f2318,#e9ebe0);--mut:light-dark(#5f6552,#a5ab96);--card:light-dark(#fff,#1d2119);--line:light-dark(#d5d7c8,#30352a);--h:#3f9b5a;--a:#d39a1c;--p:#c2452d;--u:#8a8f96}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:auto}
+.top{padding-bottom:0}
+h1{font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+.lede{margin:0;color:var(--mut);max-width:68ch}
+.view{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#cfe0e8;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px #0008}
+.bar{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px}
+.tag{position:absolute;left:0;top:0;padding:3px 9px 4px;border-radius:8px;background:#1b2016c4;border-left:3px solid var(--s);font-size:13px;line-height:1.2;white-space:nowrap;will-change:transform}
+.tag b{display:block;font-size:14px}
+.map{position:absolute;left:16px;bottom:16px;width:132px;height:150px;border-radius:12px;background:#1b2016a8}
+.phone{position:absolute;right:5%;bottom:-8px;width:min(250px,40%);aspect-ratio:9/17.5;background:#15171a;border-radius:30px;padding:10px;box-shadow:0 20px 50px -10px #000a;transform:translateY(105%) rotate(4deg);transition:transform .7s cubic-bezier(.2,.8,.2,1);text-shadow:none;display:flex;flex-direction:column;gap:6px}
+.phone.up{transform:translateY(0) rotate(-2deg)}
+.scr{flex:1;border-radius:22px;overflow:hidden;background:#f6f6f1;color:#1f2318;display:flex;flex-direction:column;position:relative}
+.app{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 4px;font-size:12px;font-weight:800}
+.app span{font-weight:600;color:#5f6552}
+.shot{position:relative;flex:1;min-height:0}
+.shot canvas{position:absolute;inset:0;width:100%;height:100%}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .4s}
+.flash.on{opacity:1;transition:none}
+.crops{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:5px 6px 2px}
+.crop{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8.5px;font-weight:800;line-height:1.1;text-align:center}
+.crop canvas{width:100%;aspect-ratio:1;border-radius:4px;border:2px solid #ddd;background:#e9e9e2}
+.res{padding:6px 10px 12px;font-size:10.5px;min-height:86px}
+.res h4{margin:0 0 4px;font-size:14px;font-weight:800}
+.row{display:grid;grid-template-columns:72px 1fr 30px;white-space:nowrap;gap:6px;align-items:center;margin-top:2px}
+.row i{height:6px;border-radius:3px;background:#e3e4da;overflow:hidden;display:block}
+.row i span{display:block;height:100%;width:0;transition:width .6s}
+.row em{font-style:normal;text-align:right}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--h);outline-offset:2px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0;max-width:80ch}
+.err{position:absolute;inset:0;display:grid;place-items:center;color:#1f2318;padding:20px;text-align:center}
+.embed .top,.embed .note{display:none}.embed .band{padding:0}.embed .view{border-radius:0}
+@media(max-width:700px){.map{display:none}.phone{width:min(230px,56%);right:4%}}
+@media(max-width:600px){.view{aspect-ratio:4/5}.bar{font-size:12px}}
+.embed .view,.embed .fig{aspect-ratio:auto;height:calc(100vh - 64px);min-height:300px}.embed .ctrls{margin:10px}
+</style>
+<script>if(location.hash==='#embed'){document.documentElement.classList.add('embed')}</script>
+</head>
+<body>
+<header class="band top">
+  <h1>Diagnosing olive leaves from a photo of the branch</h1>
+  <p class="lede">Walk the grove with a phone. Each photo of a branch is split into leaf crops, every crop goes through the classifier (healthy, Aculus olearius, peacock spot), and the results are averaged into one diagnosis per tree.</p>
+</header>
+<main class="band">
+  <div class="view" id="view">
+    <canvas id="c"></canvas>
+    <div class="hud">
+      <div class="bar"><span id="st1">Trees scanned 0</span><span id="st2">Diseased 0</span></div>
+      <div id="tags"></div>
+      <canvas class="map" id="map"></canvas>
+      <div class="phone" id="phone">
+        <div class="scr">
+          <div class="app">OliveScan<span id="phase">Ready</span></div>
+          <div class="shot"><canvas id="shot"></canvas><div class="flash" id="flash"></div></div>
+          <div class="crops" id="crops"></div>
+          <div class="res" id="res"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ctrls">
+    <button id="play" aria-pressed="false">Pause</button>
+    <button id="ff" aria-pressed="false">Fast-forward</button>
+    <button id="reset">Start over</button>
+  </div>
+  <p class="note">Drag to look around. Simulated grove, branches and predictions made for this portfolio. The pipeline (leaf crops → 3-class classifier → averaged result, with an "uncertain" outcome when confidence is low) follows the real project.</p>
+</main>
+<script src="../lib/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const view=$('view');
+if(!window.THREE){view.insertAdjacentHTML('beforeend','<div class="err">The 3D view could not load. Please refresh.</div>');}
+else{
+const CL=['Healthy','Aculus','Peacock spot'],CC=['#3f9b5a','#d39a1c','#c2452d'],UC='#8a8f96';
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(7);
+// ---------- scene
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xd6e6ee);scene.fog=new THREE.Fog(0xd6e6ee,22,75);
+const cam=new THREE.PerspectiveCamera(60,16/9,.1,200);cam.rotation.order='YXZ';
+scene.add(new THREE.HemisphereLight(0xfff8e8,0x6b5a3a,.7));
+const sun=new THREE.DirectionalLight(0xfff0d0,.6);sun.position.set(-10,20,8);scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.95,flatShading:true},o));
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),M(0x9a8461));ground.rotation.x=-Math.PI/2;ground.position.z=-30;scene.add(ground);
+const hillM=M(0x8d9a6b);
+[[-60,-110,40],[10,-120,55],[80,-100,45],[-100,-40,40],[110,-30,40]].forEach(([x,z,s])=>{const h=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),hillM);h.scale.set(s,s*.22,s);h.position.set(x,-1,z);scene.add(h)});
+const trunkM=M(0x6b5a45),shadeM=new THREE.MeshBasicMaterial({color:0x8a7350,transparent:true,opacity:.45});
+const leafMs=[0x7e9160,0x8fa070,0x6d8052,0x9aab7f].map(c=>M(c));
+const blob=new THREE.IcosahedronGeometry(1,1),trunkG=new THREE.CylinderGeometry(.13,.24,1.7,7),limbG=new THREE.CylinderGeometry(.06,.11,1.3,6),shadeG=new THREE.CircleGeometry(2.4,20);
+const trees=[];let id=0;
+for(let r=0;r<10;r++)for(const cx of[-7,0,7,14]){
+  const x=cx+(R()-.5)*.8,z=-r*7+(R()-.5)*.8,g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const t=new THREE.Mesh(trunkG,trunkM);t.position.y=.85;t.rotation.z=(R()-.5)*.2;g.add(t);
+  for(let k=0;k<3;k++){const l=new THREE.Mesh(limbG,trunkM);const a=k*2.1+R();l.position.set(Math.cos(a)*.3,1.9,Math.sin(a)*.3);l.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6);g.add(l);}
+  for(let k=0;k<16;k++){const b=new THREE.Mesh(blob,leafMs[Math.floor(R()*4)]);const a=R()*6.3,d=.3+R()*1.3;
+    b.position.set(Math.cos(a)*d,2.2+R()*1.1,Math.sin(a)*d);const s=.45+R()*.4;b.scale.set(s,s*.75,s);g.add(b);}
+  const sh=new THREE.Mesh(shadeG,shadeM);sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);
+  const roll=R();const cond=roll<.55?0:roll<.78?2:1;
+  const el=document.createElement('div');el.className='tag';el.style.display='none';$('tags').appendChild(el);
+  trees.push({id:'T-'+String(++id).padStart(2,'0'),x,z,cond,seed:Math.floor(R()*1e9),res:null,el,a:new THREE.Vector3(x,3.9,z)});
+}
+// stops alternate between the tree columns either side of the aisle at x=3.5
+const stops=[];for(let r=0;r<10;r++){const want=r%2?7:0;stops.push(trees.find(t=>Math.abs(Math.round(t.x)-want)<1&&Math.round(-t.z/7)===r));}
+// ---------- phone
+const shot=$('shot'),sx=shot.getContext('2d');let SW=0,SH=0,base=null,leaves=[],crops=[];
+const cropsEl=$('crops');const thumbs=[...Array(6)].map(()=>{const d=document.createElement('div');d.className='crop';const c=document.createElement('canvas');c.width=c.height=72;const s=document.createElement('span');d.append(c,s);cropsEl.appendChild(d);return{c,s}});
+function fitShot(){const d=Math.min(2,devicePixelRatio||1);SW=shot.clientWidth;SH=shot.clientHeight;shot.width=Math.round(SW*d);shot.height=Math.round(SH*d);sx.setTransform(d,0,0,d,0,0);}
+function leafShape(c,x,y,a,L,w,col){c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(-L/2,0);c.quadraticCurveTo(0,-w,L/2,0);c.quadraticCurveTo(0,w,-L/2,0);c.fill();
+  c.strokeStyle='#ffffff40';c.lineWidth=1;c.beginPath();c.moveTo(-L/2,0);c.lineTo(L/2,0);c.stroke();c.restore();}
+function drawBranch(tr){
+  fitShot();const r=rng(tr.seed),c=sx,W=SW,H=SH;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#cfe2ea');g.addColorStop(.55,'#9fb084');g.addColorStop(1,'#a89069');c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let i=0;i<18;i++){c.fillStyle=`rgba(${110+r()*40|0},${130+r()*30|0},${90+r()*20|0},.18)`;c.beginPath();c.arc(r()*W,r()*H*.8,20+r()*40,0,7);c.fill();}
+  const P=t=>{const u=1-t;return[u*u*(-.1*W)+2*u*t*(.45*W)+t*t*(1.1*W),u*u*(.88*H)+2*u*t*(.55*H)+t*t*(.12*H)]};
+  c.strokeStyle='#5d4c3a';c.lineCap='round';c.lineWidth=6;c.beginPath();for(let t=0;t<=1.001;t+=.05){const[x,y]=P(t);t?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
+  leaves=[];
+  for(let i=0;i<14;i++){
+    const t=.05+i*.066,[x0,y0]=P(t),[x1,y1]=P(t+.01),tan=Math.atan2(y1-y0,x1-x0),side=i%2?1:-1,a=tan+side*(.55+r()*.5);
+    let L=W*(.28+r()*.07);const w=L*.24;
+    const roll=r();const cond=tr.cond===0?0:(roll<.55?tr.cond:0);if(cond===1)L*=.78;
+    const cx=x0+Math.cos(a)*L/2,cy=y0+Math.sin(a)*L/2;
+    const col=cond===1?['#a8a55a','#9c9d55'][i%2]:(r()<.35?'#a7b39a':'#4f6b3a');
+    leafShape(c,cx,cy,a,L,w,col);
+    if(cond===2){const k=1+Math.floor(r()*3);for(let j=0;j<k;j++){const d=(r()-.5)*L*.6,px=cx+Math.cos(a)*d,py=cy+Math.sin(a)*d,rr=w*.2;
+      c.fillStyle='#e2c74c';c.beginPath();c.arc(px,py,rr*1.5,0,7);c.fill();c.fillStyle='#3e2a1c';c.beginPath();c.arc(px,py,rr,0,7);c.fill();}}
+    if(cond===1){c.fillStyle='#e8e3b0aa';for(let j=0;j<6;j++){const d=(r()-.5)*L*.7;c.beginPath();c.arc(cx+Math.cos(a)*d+(r()-.5)*w,cy+Math.sin(a)*d+(r()-.5)*w,1.3,0,7);c.fill();}}
+    leaves.push({cx,cy,L,cond});
+  }
+  base=c.getImageData(0,0,shot.width,shot.height);
+  // choose 6 crops spread along the branch, inside the frame
+  const ok=leaves.filter(l=>l.cx>l.L*.45&&l.cx<W-l.L*.45&&l.cy>l.L*.45&&l.cy<H-l.L*.45);
+  crops=[];for(let k=0;k<6&&ok.length;k++){const l=ok[Math.floor(k*(ok.length-1)/5)];const s=l.L*.9;
+    const p=[0,0,0];const conf=.5+r()*.45;p[l.cond]=conf;const o=[0,1,2].filter(i=>i!==l.cond);const sp=r();p[o[0]]=(1-conf)*sp;p[o[1]]=(1-conf)*(1-sp);
+    if(l.cond===1&&r()<.3){p[0]+=p[1]*.5;p[1]*=.5;}
+    crops.push({x:l.cx-s/2,y:l.cy-s/2,s,p});}
+}
+function redraw(nBox,nLab){sx.putImageData(base,0,0);const d=shot.width/SW;sx.setTransform(d,0,0,d,0,0);
+  crops.slice(0,nBox).forEach((k,i)=>{const lab=i<nLab;const m=Math.max(...k.p),ci=k.p.indexOf(m);const col=lab?(m<.6?UC:CC[ci]):'#ffffff';
+    sx.strokeStyle=col;sx.lineWidth=2;sx.strokeRect(k.x,k.y,k.s,k.s);sx.fillStyle=col;sx.fillRect(k.x,k.y-14,18,14);sx.fillStyle=lab&&col!=='#ffffff'?'#fff':'#1f2318';sx.font='800 10px Manrope,sans-serif';sx.fillText(i+1,k.x+5,k.y-3);});}
+function fillThumbs(nLab){thumbs.forEach((t,i)=>{const k=crops[i],x=t.c.getContext('2d');x.clearRect(0,0,72,72);t.s.textContent='';t.c.style.borderColor='#ddd';if(!k)return;
+  const d=shot.width/SW;x.drawImage(shot,(k.x)*d,(k.y)*d,k.s*d,k.s*d,0,0,72,72);
+  if(i<nLab){const m=Math.max(...k.p),ci=k.p.indexOf(m),u=m<.6;t.c.style.borderColor=u?UC:CC[ci];t.s.style.color=u?UC:CC[ci];t.s.textContent=u?'unsure':`${CL[ci].split(' ')[0]} ${Math.round(m*100)}`;}});}
+function verdict(tr){const avg=[0,1,2].map(i=>crops.reduce((s,k)=>s+k.p[i],0)/crops.length);const m=Math.max(...avg),ci=avg.indexOf(m),uns=m<.5;
+  tr.res={ci,m,uns,avg};
+  $('res').innerHTML=`<h4 style="color:${uns?UC:CC[ci]}">${uns?'Uncertain: retake closer':CL[ci]+(ci?' detected':'')}</h4>`+avg.map((v,i)=>`<div class="row"><span>${CL[i]}</span><i><span style="background:${CC[i]}" data-w="${(v*100).toFixed(0)}"></span></i><em>${Math.round(v*100)}%</em></div>`).join('');
+  requestAnimationFrame(()=>$('res').querySelectorAll('[data-w]').forEach(s=>s.style.width=s.dataset.w+'%'));}
+function clearPhone(){$('res').innerHTML='';thumbs.forEach(t=>{t.c.getContext('2d').clearRect(0,0,72,72);t.s.textContent='';t.c.style.borderColor='#ddd'});}
+// ---------- walk + scan state machine
+let state='walk',st=0,idx=0,speed=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0;
+let yaw=0,yawT=0,pitchT=0,pitch=0,uYaw=0,uPitch=0,drag=false,px=0,py=0;
+cam.position.set(3.5,1.65,6);
+function enter(s){state=s;st=0;const tr=stops[idx];
+  if(s==='raise'){$('phone').classList.add('up');$('phase').textContent='Aim at a branch';clearPhone();}
+  if(s==='capture'){drawBranch(tr);$('flash').classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>$('flash').classList.remove('on')));$('phase').textContent='Photo taken';}
+  if(s==='crops')$('phase').textContent='Finding leaves';
+  if(s==='classify'){$('phase').textContent='Classifying crops';}
+  if(s==='verdict'){$('phase').textContent=tr.id;verdict(tr);}
+  if(s==='lower'){$('phone').classList.remove('up');stats();}
+}
+function stats(){const sc=trees.filter(t=>t.res);$('st1').textContent=`Trees scanned ${sc.length}`;$('st2').textContent=`Diseased ${sc.filter(t=>!t.res.uns&&t.res.ci>0).length} · Uncertain ${sc.filter(t=>t.res.uns).length}`;}
+function step(dt){
+  st+=dt;const tr=stops[idx];
+  if(state==='walk'){yawT=Math.sin(t*.4)*.25;pitchT=0;cam.position.z-=1.4*dt;if(cam.position.z<=tr.z){cam.position.z=tr.z;enter('turn');}}
+  else if(state==='turn'){yawT=tr.x<3.5?Math.PI/2:-Math.PI/2;pitchT=.04;if(st>1.3)enter('raise');}
+  else if(state==='raise'){if(st>.9)enter('capture');}
+  else if(state==='capture'){if(st>.9)enter('crops');}
+  else if(state==='crops'){redraw(Math.min(6,Math.floor(st/.22)+1),0);if(st>1.5)enter('classify');}
+  else if(state==='classify'){const n=Math.min(6,Math.floor(st/.35)+1);redraw(6,n);fillThumbs(n);if(st>2.4)enter('verdict');}
+  else if(state==='verdict'){if(st>3.2)enter('lower');}
+  else if(state==='lower'){yawT=0;pitchT=0;if(st>1.1){idx++;if(idx>=stops.length){idx=0;cam.position.z=6;}enter('walk');}}
+}
+const angD=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
+const v3=new THREE.Vector3(),map=$('map'),mx=map.getContext('2d');
+function drawMap(){const r=map.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);if(map.width!==Math.round(r.width*d)){map.width=Math.round(r.width*d);map.height=Math.round(r.height*d);}
+  mx.setTransform(d,0,0,d,0,0);mx.clearRect(0,0,r.width,r.height);const X=x=>14+(x+8)/23*(r.width-28),Y=z=>16+(-z+1)/66*(r.height-32);
+  trees.forEach(t=>{mx.fillStyle=t.res?(t.res.uns?UC:CC[t.res.ci]):'#ffffff55';mx.beginPath();mx.arc(X(t.x),Y(t.z),3.6,0,7);mx.fill();});
+  const cx=X(cam.position.x),cy=Y(cam.position.z);mx.save();mx.translate(cx,cy);mx.rotate(-yaw);mx.fillStyle='#fff';mx.beginPath();mx.moveTo(0,-7);mx.lineTo(5,5);mx.lineTo(-5,5);mx.fill();mx.restore();}
+function frame(dt){
+  if(playing){t+=dt;const s=dt*speed;step(s);}
+  if(!drag){uYaw*=1-Math.min(1,dt*.5);uPitch*=1-Math.min(1,dt*.8);}
+  yaw+=angD(yaw,yawT+uYaw)*Math.min(1,dt*3);pitch+=(pitchT+uPitch-pitch)*Math.min(1,dt*3);
+  cam.position.y=1.65+(playing&&state==='walk'?Math.sin(t*6)*.02:0);cam.rotation.y=yaw;cam.rotation.x=pitch;
+  const W=view.clientWidth,H=view.clientHeight;
+  trees.forEach(tr=>{if(!tr.res){tr.el.style.display='none';return;}v3.copy(tr.a).project(cam);const dist=cam.position.distanceTo(tr.a);
+    const vis=v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1&&dist<30;tr.el.style.display=vis?'block':'none';
+    if(vis){const c=tr.res.uns?UC:CC[tr.res.ci];tr.el.style.setProperty('--s',c);tr.el.innerHTML=`<b>${tr.id}</b>${tr.res.uns?'Uncertain':CL[tr.res.ci]+' '+Math.round(tr.res.m*100)+'%'}`;
+      tr.el.style.transform=`translate(${((v3.x+1)/2*W-36).toFixed(1)}px,${((1-v3.y)/2*H-18).toFixed(1)}px)`;}});
+  drawMap();renderer.render(scene,cam);
+}
+function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=r.width<600?70:60;cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(view);resize();
+let last=performance.now();function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;frame(dt);requestAnimationFrame(loop);}requestAnimationFrame(loop);
+view.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;px=e.clientX;py=e.clientY;view.setPointerCapture(e.pointerId);view.style.cursor='grabbing';});
+view.addEventListener('pointermove',e=>{if(!drag)return;uYaw+=(e.clientX-px)*.005;uPitch=Math.max(-.5,Math.min(.5,uPitch+(e.clientY-py)*.004));px=e.clientX;py=e.clientY;});
+const up=()=>{drag=false;view.style.cursor='grab';};view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+const pb=$('play');const sync=()=>{pb.textContent=playing?'Pause':'Play';pb.setAttribute('aria-pressed',String(!playing));};sync();
+pb.addEventListener('click',()=>{playing=!playing;sync();});
+$('ff').addEventListener('click',e=>{speed=speed===1?3:1;e.currentTarget.setAttribute('aria-pressed',String(speed>1));});
+$('reset').addEventListener('click',()=>{trees.forEach(t=>t.res=null);idx=0;cam.position.z=6;$('phone').classList.remove('up');clearPhone();enter('walk');stats();});
+}
+}
+</script>
+</body>
+</html>

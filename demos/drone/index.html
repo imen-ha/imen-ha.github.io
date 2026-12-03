@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drone live view</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: field-engineering demo, calm and precise, the drone does the talking
+   IDEA: the ground-station screen of an inspection drone over an olive grove
+   PICTURE: live top-down camera feed with HUD and YOLO boxes, large, first thing seen
+   COLOUR and TYPE: olive-leaf greens and soil, one coral for disease; Archivo + mono only inside the feed
+   LAYOUT: modest title, feed left 2/3 with controls, mission panel right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e5,#12170e);--ink:light-dark(#1b2213,#e8ecdc);--mut:light-dark(#5a6449,#a3ad8c);--card:light-dark(#ffffff,#1b2216);--line:light-dark(#d4d9c3,#2d3725);--olive:light-dark(#5b6b25,#a9bb62);--hot:#e5533d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.top{padding-bottom:0;max-width:1240px;margin:auto}
+h1{font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:22ch}
+.lede{margin:0;color:var(--mut);max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;max-width:1240px;margin:auto}
+.fig{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#3a3120;box-shadow:0 18px 40px -22px #0008}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{font:500 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+.seg{display:flex;gap:4px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.panel{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:16px;margin:0 0 10px;font-weight:800}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stats b{display:block;font-size:28px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mut)}
+.stats .bad b{color:var(--hot)}
+.pipe{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pipe li{display:flex;align-items:center;gap:10px;font-size:14px;padding:6px 8px;border-radius:8px;transition:background .25s}
+.pipe i{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none;transition:background .25s,box-shadow .25s}
+.pipe small{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}
+.pipe li.on{background:color-mix(in srgb,var(--hot) 12%,transparent)}
+.pipe li.on i{background:var(--hot);box-shadow:0 0 0 4px color-mix(in srgb,var(--hot) 25%,transparent)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:300px;overflow:auto}
+.log li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;font-size:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.log li:last-child{border:0}
+.log .dot{width:8px;height:8px;border-radius:50%;background:var(--hot);margin-top:7px;grid-row:span 2}
+.log .c{font-weight:500}.log .p{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.log .g{grid-column:2/4;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.empty{color:var(--mut);font-size:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media(max-width:600px){.fig{aspect-ratio:4/5}}
+.embed .top,.embed .note{display:none}.embed .band{padding:0}.embed .fig,.embed .view{border-radius:0}
+.embed .view,.embed .fig{aspect-ratio:auto;height:calc(100vh - 64px);min-height:300px}.embed .ctrls{margin:10px}
+</style>
+<script>if(location.hash==='#embed'){document.documentElement.classList.add('embed')}</script>
+</head>
+<body>
+<header class="band top">
+  <h1>Agricultural drone surveillance, seen from the drone</h1>
+  <p class="lede">A Raspberry Pi 4 on board runs YOLO on the camera feed. Each detection goes through FastAPI into Supabase and raises an alert in the Flutter app.</p>
+</header>
+<main class="band grid">
+  <section>
+    <div class="fig"><canvas id="cam" aria-label="Simulated top-down drone camera over an olive grove, with disease detections"></canvas></div>
+    <div class="ctrls">
+      <button id="play" aria-pressed="false">Pause</button>
+      <div class="seg" role="group" aria-label="Speed">
+        <button data-s="1" aria-pressed="true">1×</button>
+        <button data-s="2" aria-pressed="false">2×</button>
+        <button data-s="4" aria-pressed="false">4×</button>
+      </div>
+      <button id="healthy" aria-pressed="false">Show healthy trees</button>
+    </div>
+    <p class="note">Simulated footage made for this portfolio. The boxes follow the model's output format: class and confidence.</p>
+  </section>
+  <aside class="panel">
+    <div class="card">
+      <h2>Mission</h2>
+      <div class="stats">
+        <div><b id="sScan">0</b><span>trees scanned</span></div>
+        <div class="bad"><b id="sFound">0</b><span>infected trees</span></div>
+        <div><b id="sRate">0%</b><span>infection rate</span></div>
+        <div><b id="sArea">0.00</b><span>hectares covered</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Pipeline</h2>
+      <ol class="pipe" id="pipe">
+        <li><i></i>Pi camera frame<small>640×640</small></li>
+        <li><i></i>YOLO inference<small id="lat">38 ms</small></li>
+        <li><i></i>FastAPI /detections<small>POST</small></li>
+        <li><i></i>Supabase insert<small>row + GPS</small></li>
+        <li><i></i>Flutter alert<small>push</small></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Detection log</h2>
+      <ul class="log" id="log"><li class="empty">Waiting for the first detection…</li></ul>
+    </div>
+  </aside>
+</main>
+<script>
+{
+const cv=document.getElementById('cam'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=0,H=0,dpr=1,z=1;
+const S=90,PXM=15; // 90 world px between trees, 15 px per metre (6 m spacing)
+const BASE_LAT=35.82561,BASE_LON=10.59012;
+let camY=0,camX=0,t=0,speed=1,showHealthy=false;
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scanned=0,found=0,fps=24,bat=87;
+const seen=new Set(),log=[];
+
+function hs(a,b,k){const x=Math.sin(a*127.1+b*311.7+k*74.7)*43758.5453;return x-Math.floor(x)}
+function tree(c,r){
+  if(hs(c,r,9)<0.06)return null;
+  const d=hs(c,r,4);
+  const cls=d<0.07?'Peacock spot':d<0.12?'Aculus olearius':null;
+  return{id:c+':'+r,c,r,x:c*S+(hs(c,r,1)-.5)*16,y:r*S+(hs(c,r,2)-.5)*16,rad:23+hs(c,r,3)*9,cls,
+    conf:cls?0.74+hs(c,r,5)*0.23:0.9+hs(c,r,5)*0.09};
+}
+
+// soil texture, anchored in world space
+const off=document.createElement('canvas');off.width=off.height=180;
+{const o=off.getContext('2d');o.fillStyle='#8a7350';o.fillRect(0,0,180,180);
+ for(let i=0;i<900;i++){const v=Math.random();o.fillStyle=v<.5?'rgba(60,45,25,.18)':'rgba(190,165,120,.16)';
+  o.beginPath();o.arc(Math.random()*180,Math.random()*180,Math.random()*2.4+.4,0,7);o.fill();}}
+const soil=ctx.createPattern(off,'repeat');
+
+const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  z=Math.max(.55,Math.min(1.3,W/640));draw();});
+ro.observe(cv);
+
+function drawTree(o){
+  const{x,y,rad,cls}=o;
+  ctx.fillStyle='rgba(35,25,10,.38)';
+  ctx.beginPath();ctx.ellipse(x+8,y+10,rad*1.05,rad*.9,0,0,7);ctx.fill();
+  const base=cls?'#7d7a3c':'#56653a',mid=cls?'#948c46':'#6a7a48',hi=cls?'#b7ab68':'#9aa878';
+  ctx.fillStyle=base;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();
+  for(let k=0;k<6;k++){const a=k*1.05+hs(o.c,o.r,k+10)*.6,rr=rad*(.42+hs(o.c,o.r,k+20)*.15);
+    ctx.fillStyle=k%2?mid:base;ctx.beginPath();ctx.arc(x+Math.cos(a)*rad*.45,y+Math.sin(a)*rad*.45,rr,0,7);ctx.fill();}
+  ctx.fillStyle=hi;ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(x-rad*.32,y-rad*.34,rad*.38,0,7);ctx.fill();ctx.globalAlpha=1;
+  if(cls){ctx.fillStyle='#6b3f1c';for(let k=0;k<7;k++){const a=hs(o.c,o.r,k+30)*6.3,d=hs(o.c,o.r,k+40)*rad*.8;
+    ctx.beginPath();ctx.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,2+hs(o.c,o.r,k+50)*2.5,0,7);ctx.fill();}}
+}
+
+function draw(){
+  if(!W)return;
+  const vw=W/z,vh=H/z;
+  ctx.setTransform(dpr*z,0,0,dpr*z,-camX*dpr*z,-camY*dpr*z);
+  ctx.fillStyle=soil;ctx.fillRect(camX,camY,vw,vh);
+  const c0=Math.floor(camX/S)-1,c1=Math.ceil((camX+vw)/S)+1,r0=Math.floor(camY/S)-1,r1=Math.ceil((camY+vh)/S)+1;
+  ctx.fillStyle='rgba(110,130,60,.22)';
+  for(let c=c0;c<=c1;c++)ctx.fillRect(c*S+S/2-14,camY,28,vh);
+  const trees=[];
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const o=tree(c,r);if(o){drawTree(o);trees.push(o);}}
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // detections
+  const fs=W<420?10:12;ctx.font=`500 ${fs}px "JetBrains Mono",monospace`;ctx.textBaseline='middle';
+  for(const o of trees){
+    const sx=(o.x-camX)*z,sy=(o.y-camY)*z,b=o.rad*z*1.15;
+    if(sy<H*.12||sy>H+b)continue;
+    if(sy>H*.45&&!seen.has(o.id)){seen.add(o.id);scanned++;if(o.cls){found++;report(o);}}
+    if(o.cls){
+      ctx.strokeStyle='#ff5a3c';ctx.lineWidth=2;ctx.strokeRect(sx-b,sy-b,b*2,b*2);
+      const txt=`${o.cls} ${o.conf.toFixed(2)}`,tw=ctx.measureText(txt).width+10,th=fs+8;
+      let ly=sy-b-th;if(ly<4)ly=sy+b;let lx=Math.min(Math.max(sx-b,4),W-tw-4);
+      ctx.fillStyle='#ff5a3c';ctx.fillRect(lx,ly,tw,th);ctx.fillStyle='#fff';ctx.fillText(txt,lx+5,ly+th/2+1);
+    }else if(showHealthy){
+      ctx.strokeStyle='rgba(225,240,190,.75)';ctx.lineWidth=1.2;const L=b*.4;
+      ctx.beginPath();
+      for(const[dx,dy]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const cx=sx+dx*b,cy=sy+dy*b;ctx.moveTo(cx-dx*L,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy-dy*L);}
+      ctx.stroke();
+    }
+  }
+  if(seen.size>1500)for(const id of seen){const r=+id.split(':')[1];if(r*S>camY+vh+300)seen.delete(id);}
+  hud(fs);
+}
+
+function hud(fs){
+  const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.5;
+  const m=14,L=22;ctx.beginPath();
+  for(const[x,y,dx,dy]of[[m,m,1,1],[W-m,m,-1,1],[W-m,H-m,-1,-1],[m,H-m,1,-1]]){ctx.moveTo(x,y+dy*L);ctx.lineTo(x,y);ctx.lineTo(x+dx*L,y);}
+  const cx=W/2,cy=H/2;ctx.moveTo(cx-18,cy);ctx.lineTo(cx-6,cy);ctx.moveTo(cx+6,cy);ctx.lineTo(cx+18,cy);
+  ctx.moveTo(cx,cy-18);ctx.lineTo(cx,cy-6);ctx.moveTo(cx,cy+6);ctx.lineTo(cx,cy+18);ctx.stroke();
+  // scan line
+  ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.moveTo(m+30,H*.45);ctx.lineTo(W-m-30,H*.45);ctx.stroke();ctx.setLineDash([]);
+  const p=m+12,lh=fs+6;ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=4;ctx.fillStyle='#fff';ctx.textBaseline='top';
+  const s=Math.floor(t),clock=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  ctx.fillText(`REC ${clock}`,p+14,p);
+  if(!playing||Math.floor(t*2)%2===0){ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.arc(p+4,p+fs/2,4,0,7);ctx.fill();ctx.fillStyle='#fff';}
+  ctx.fillText(`YOLOv8n · ${Math.round(fps)} FPS`,p,p+lh);
+  ctx.textAlign='right';
+  ctx.fillText(`BAT ${bat.toFixed(0)}%`,W-p,p);ctx.fillText(playing?'AUTO · MISSION 03':'HOLD',W-p,p+lh);
+  ctx.textBaseline='bottom';
+  const dist=-camY/PXM,lat=BASE_LAT+dist*0.000009,lon=BASE_LON+camX/PXM*0.000011;
+  ctx.fillText(`${lat.toFixed(5)} N`,W-p,H-p-lh);ctx.fillText(`${lon.toFixed(5)} E`,W-p,H-p);
+  ctx.textAlign='left';
+  ctx.fillText(`ALT ${(18+Math.sin(t*.7)*.3).toFixed(1)} m`,p,H-p-lh);
+  ctx.fillText(`SPD ${playing?(4*speed).toFixed(1):'0.0'} m/s`,p,H-p);
+  ctx.shadowBlur=0;ctx.textBaseline='middle';
+}
+
+const steps=[...document.querySelectorAll('#pipe li')];
+function report(o){
+  const dist=-o.y/PXM;
+  log.unshift({cls:o.cls,conf:o.conf,lat:(BASE_LAT+dist*0.000009).toFixed(5),lon:(BASE_LON+o.x/PXM*0.000011).toFixed(5),time:t});
+  log.length=Math.min(log.length,12);
+  $('lat').textContent=`${30+Math.round(Math.random()*15)} ms`;
+  steps.forEach((el,i)=>setTimeout(()=>{el.classList.add('on');setTimeout(()=>el.classList.remove('on'),380)},i*150/speed));
+  renderLog();
+}
+function renderLog(){
+  $('log').innerHTML=log.map(e=>{const s=Math.floor(e.time);
+    return `<li><span class="dot"></span><span class="c">${e.cls}</span><span class="p">${Math.round(e.conf*100)}%</span><span class="g">${e.lat} N, ${e.lon} E · ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></li>`}).join('');
+}
+function stats(){
+  $('sScan').textContent=scanned;$('sFound').textContent=found;
+  $('sRate').textContent=scanned?(found/scanned*100).toFixed(1)+'%':'0%';
+  $('sArea').textContent=((-camY/PXM)*(W/z/PXM)/10000).toFixed(2);
+}
+
+let last=performance.now(),acc=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(playing){
+    t+=dt*speed;camY-=60*speed*dt;camX=Math.sin(t*.15)*40;
+    bat-=dt*speed*.08;if(bat<20)bat=87;
+    fps=fps*.9+(22+Math.random()*5)*.1;
+    draw();acc+=dt;if(acc>.25){acc=0;stats();}
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+const playBtn=$('play');
+function syncPlay(){playBtn.textContent=playing?'Pause':'Play';playBtn.setAttribute('aria-pressed',String(!playing));}
+playBtn.addEventListener('click',()=>{playing=!playing;syncPlay();draw();});
+syncPlay();
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+  speed=+b.dataset.s;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));}));
+$('healthy').addEventListener('click',e=>{showHealthy=!showHealthy;e.currentTarget.setAttribute('aria-pressed',String(showHealthy));draw();});
+}
+</script>
+</body>
+</html>

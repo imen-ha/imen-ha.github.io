@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart speed bump</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm road-safety engineering; the car explains itself
+   IDEA: the driver's seat: a connected dashboard that warns, then a road that answers
+   PICTURE: first-person drive through Sousse streets, real dashboard below, a speed bump rising from the asphalt
+   COLOUR and TYPE: asphalt grey, sky, dark car interior; amber warning, red second warning, green thanks; Inter
+   LAYOUT: short title, wide windshield view with dashboard inside, scenario controls and system flow beneath */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#121417);--ink:light-dark(#16181b,#e8e9ea);--mut:light-dark(#5d6168,#a2a7ad);--card:light-dark(#fff,#1c1f23);--line:light-dark(#dedcd6,#2c3036);--ok:#2fbf71;--warn:#f2a900;--bad:#ef3b2d;--acc:#2747c9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:auto}
+.top{padding-bottom:0}
+h1{font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+.lede{margin:0;color:var(--mut);max-width:68ch}
+.view{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#9cc3de;user-select:none}
+.view>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.view.jolt>canvas{animation:jolt .35s ease-out}
+@keyframes jolt{0%{transform:translateY(0)}25%{transform:translateY(-7px)}55%{transform:translateY(4px)}100%{transform:translateY(0)}}
+.cab{position:absolute;inset:0;pointer-events:none}
+.cab svg{position:absolute;inset:0;width:100%;height:100%}
+.dash{position:absolute;left:0;right:0;bottom:0;height:34%;display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;gap:2%;padding:2.2% 5% 1.6%;color:#e9ecef}
+.gauge{position:relative;justify-self:center;width:min(190px,78%);aspect-ratio:1}
+.gauge svg{width:100%;height:100%}
+.gauge .v{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
+.gauge b{font-size:clamp(26px,4.2vw,52px);font-weight:700;font-variant-numeric:tabular-nums}
+.gauge small{display:block;font-size:clamp(10px,1vw,13px);opacity:.7;margin-top:4px}
+.scr{height:88%;border-radius:12px;background:#0c0f13;border:1px solid #2b3138;padding:3% 4%;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow:hidden;transition:background .3s,border-color .3s}
+.scr .h{font-size:clamp(10px,1.05vw,13px);opacity:.7;display:flex;justify-content:space-between}
+.scr .t{font-size:clamp(14px,1.9vw,24px);font-weight:700;line-height:1.15}
+.scr .s{font-size:clamp(11px,1.2vw,15px);opacity:.85}
+.scr.warn{background:#3a2800;border-color:var(--warn)}.scr.warn .t{color:#ffc94a}
+.scr.bad{background:#3a0d0a;border-color:var(--bad)}.scr.bad .t{color:#ff7a6e}
+.scr.ok{background:#0b2a1a;border-color:var(--ok)}.scr.ok .t{color:#6ee7a5}
+.side{justify-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:clamp(10px,1.05vw,13px);text-align:center}
+.limit{width:clamp(40px,5.4vw,70px);aspect-ratio:1;border-radius:50%;background:#fff;border:clamp(5px,.7vw,9px) solid #d8231a;color:#111;display:grid;place-items:center;font-weight:700;font-size:clamp(14px,2vw,26px)}
+.link{display:flex;align-items:center;gap:6px;opacity:.85}
+.link i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.seg{display:flex;gap:4px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.flow{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.flow li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;transition:border-color .3s,box-shadow .3s}
+.flow li b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.flow li.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+.note{font-size:13px;color:var(--mut);margin:12px 0 0;max-width:80ch}
+.err{position:absolute;inset:0;display:grid;place-items:center;color:#111;padding:20px;text-align:center}
+.embed .top,.embed .note{display:none}.embed .band{padding:0}.embed .view{border-radius:0}
+.embed .view{aspect-ratio:auto;height:calc(100vh - 64px);min-height:300px}.embed .ctrls{margin:10px}.embed .flow{margin:0 10px 10px}
+@media(max-width:760px){.flow{grid-template-columns:1fr 1fr}.dash{grid-template-columns:1fr 1.6fr;height:30%}.side{display:none}}
+@media(max-width:600px){.view{aspect-ratio:4/5}.dash{height:28%;padding:3% 4% 2%}}
+@media(prefers-reduced-motion:reduce){.view.jolt>canvas{animation:none}}
+</style>
+<script>if(location.hash==='#embed')document.documentElement.classList.add('embed')</script>
+</head>
+<body>
+<header class="band top">
+  <h1>A speed bump that only rises for drivers who don't slow down</h1>
+  <p class="lede">The car's dashboard shows the usual information. Exceed the limit and it warns you. Exceed it again without slowing down and a smart speed bump rises from the road ahead, then lowers once you have passed.</p>
+</header>
+<main class="band">
+  <div class="view" id="view">
+    <canvas id="c"></canvas>
+    <div class="cab">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23272c"/><stop offset="1" stop-color="#0e1013"/></linearGradient></defs>
+        <path d="M0 0H1600V40Q800 70 0 40Z" fill="#15171a"/>
+        <path d="M0 0L170 0L40 620L0 640Z" fill="#1a1c20"/>
+        <path d="M1600 0L1430 0L1560 620L1600 640Z" fill="#1a1c20"/>
+        <rect x="700" y="38" width="200" height="54" rx="12" fill="#1f2226"/><rect x="710" y="46" width="180" height="38" rx="8" fill="#6f8ea6" opacity=".55"/>
+        <path d="M0 600Q800 520 1600 600V900H0Z" fill="url(#dg)"/>
+      </svg>
+      <div class="dash">
+        <div class="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#2c3138" stroke-width="8" stroke-dasharray="235 314" transform="rotate(135 60 60)" stroke-linecap="round"/>
+          <circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#2fbf71" stroke-width="8" stroke-dasharray="0 314" transform="rotate(135 60 60)" stroke-linecap="round"/></svg>
+          <div class="v"><div><b id="spd">45</b><small>km/h</small></div></div></div>
+        <div class="scr" id="scr"><div class="h"><span id="hl">Sousse</span><span id="clk">08:41</span></div><div class="t" id="st">19° · Partly cloudy</div><div class="s" id="ss">Avenue Habib Bourguiba · 1.2 km</div></div>
+        <div class="side"><div class="limit">50</div><div class="link"><i></i>Road link connected</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ctrls">
+    <div class="seg" role="group" aria-label="Driver behaviour">
+      <button data-m="ignore" aria-pressed="true">Driver keeps speeding</button>
+      <button data-m="comply" aria-pressed="false">Driver slows down</button>
+    </div>
+    <button id="play" aria-pressed="false">Pause</button>
+  </div>
+  <ol class="flow" id="flow">
+    <li><b>1 · Roadside</b>Speed measured</li>
+    <li><b>2 · Car</b>First alert on dashboard</li>
+    <li><b>3 · Car</b>Second alert, still speeding</li>
+    <li><b>4 · Road</b>Smart bump rises</li>
+    <li><b>5 · Road</b>Bump lowers after passing</li>
+  </ol>
+  <p class="note">Simulated scene made for this portfolio. The 50 km/h limit, distances and timings are illustrative.</p>
+</main>
+<script src="../lib/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const view=$('view');
+if(!window.THREE){view.insertAdjacentHTML('beforeend','<div class="err">The 3D view could not load. Please refresh.</div>');}
+else{
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9cde4);scene.fog=new THREE.Fog(0xc9dce6,60,230);
+const cam=new THREE.PerspectiveCamera(62,16/9,.05,400);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,.8));const sun=new THREE.DirectionalLight(0xfff2dc,.75);sun.position.set(-30,60,20);scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);return t}
+// road with markings
+const roadT=tex(256,1024,(x,w,h)=>{x.fillStyle='#4a4d52';x.fillRect(0,0,w,h);for(let i=0;i<5000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.08)':'rgba(255,255,255,.05)';x.fillRect(Math.random()*w,Math.random()*h,2,2);}
+  x.fillStyle='#f2f2f2';x.fillRect(w/2-3,0,6,h*.45);x.fillRect(4,0,6,h);x.fillRect(w-10,0,6,h);});
+roadT.wrapS=roadT.wrapT=THREE.RepeatWrapping;roadT.repeat.set(1,12);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(8,240),M(0xffffff,{map:roadT,roughness:.9}));road.rotation.x=-Math.PI/2;road.position.z=-110;scene.add(road);
+for(const s of[-1,1]){const sw=new THREE.Mesh(new THREE.BoxGeometry(3,.15,240),M(0x9f998e));sw.position.set(s*5.5,.075,-110);scene.add(sw);
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(40,240),M(0xa89878));g.rotation.x=-Math.PI/2;g.position.set(s*27,0,-110);scene.add(g);}
+// recycled scenery
+const SPAN=240,items=[];
+const bCols=[0xf1ece2,0xe8e1d3,0xf6f3ec,0xded6c6];
+for(let i=0;i<16;i++)for(const s of[-1,1]){const h=6+Math.random()*12,w=8+Math.random()*6;const b=new THREE.Group();
+  const m=new THREE.Mesh(new THREE.BoxGeometry(6,h,w),M(bCols[i%4]));m.position.y=h/2;b.add(m);
+  for(let k=0;k<Math.floor(h/3);k++)for(let j=-1;j<=1;j++){const win=new THREE.Mesh(new THREE.BoxGeometry(.05,1.2,1.1),M(0x2b5f8e,{roughness:.3}));win.position.set(-s*3.01,2+k*3,j*w/3.2);b.add(win);}
+  b.position.set(s*(10+Math.random()*1.5),0,-i*15-Math.random()*4);scene.add(b);items.push(b);}
+const trunk=M(0x6b5a45),leaf=M(0x6e8a4a,{flatShading:true}),pole=M(0x8d939a,{metalness:.5});
+for(let i=0;i<24;i++)for(const s of[-1,1]){const t=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,2.4,6),trunk);tr.position.y=1.2;t.add(tr);
+  const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3,1),leaf);c.position.y=3;t.add(c);t.position.set(s*6.4,0,-i*10-5);scene.add(t);items.push(t);}
+for(let i=0;i<8;i++)for(const s of[-1,1]){const l=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,7,8),pole);p.position.y=3.5;l.add(p);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.6,.08,.12),pole);arm.position.set(-s*.8,7,0);l.add(arm);
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.6,.1,.3),M(0xffffff,{emissive:0xfff3d0,emissiveIntensity:.3}));lamp.position.set(-s*1.5,6.93,0);l.add(lamp);
+  l.position.set(s*4.4,0,-i*30-12);scene.add(l);items.push(l);}
+// speed limit signs
+const signT=tex(256,256,(x,w,h)=>{x.fillStyle='#fff';x.beginPath();x.arc(128,128,120,0,7);x.fill();x.lineWidth=30;x.strokeStyle='#d8231a';x.beginPath();x.arc(128,128,105,0,7);x.stroke();x.fillStyle='#111';x.font='bold 110px Inter,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('50',128,136);});
+for(let i=0;i<2;i++){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.6,8),pole);p.position.y=1.3;g.add(p);
+  const d=new THREE.Mesh(new THREE.CircleGeometry(.45,32),new THREE.MeshBasicMaterial({map:signT}));d.position.set(0,2.6,.03);g.add(d);g.position.set(4.3,0,-40-i*120);scene.add(g);items.push(g);}
+// the smart bump
+const bumpT=tex(512,64,(x,w,h)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#111':'#f4c20d';x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32+32,0);x.lineTo(i*32+16,h);x.lineTo(i*32-16,h);x.fill();}});
+const bump=new THREE.Group();scene.add(bump);
+const slot=new THREE.Mesh(new THREE.BoxGeometry(7.6,.02,1.4),M(0x2b2d31));slot.position.y=.01;bump.add(slot);
+const body=new THREE.Mesh(new THREE.BoxGeometry(7.4,.3,1.1),[M(0x222),M(0x222),M(0xffffff,{map:bumpT}),M(0x222),M(0xffffff,{map:bumpT}),M(0xffffff,{map:bumpT})]);body.position.y=-.15;bump.add(body);
+const ledM=new THREE.MeshStandardMaterial({color:0x330000,emissive:0xff2a1a,emissiveIntensity:0});
+const leds=new THREE.Mesh(new THREE.BoxGeometry(7.2,.04,.05),ledM);leds.position.set(0,-.15,.56);bump.add(leds);
+const rsu=new THREE.Group();bump.add(rsu);const rp=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,3.2,8),pole);rp.position.set(4.6,1.6,1);rsu.add(rp);
+const radar=new THREE.Mesh(new THREE.BoxGeometry(.4,.3,.15),M(0xeeeeee,{roughness:.4}));radar.position.set(4.45,3.1,.9);rsu.add(radar);
+const rled=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshStandardMaterial({color:0x003300,emissive:0x22ff66,emissiveIntensity:1}));rled.position.set(4.45,3.1,.98);rsu.add(rled);
+// ---------- simulation
+let mode='ignore',playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,v=12.5,bZ=-260,stage=0,stT=0,h=0,jolted=false,t=0,dist=0;
+const kmh=()=>v*3.6;
+function setScr(cls,head,title,sub){const s=$('scr');s.className='scr '+cls;$('hl').textContent=head;$('st').textContent=title;$('ss').textContent=sub;}
+function flow(n){[...$('flow').children].forEach((li,i)=>li.classList.toggle('on',i===n));}
+function reset(){bZ=-260;stage=0;stT=0;h=0;jolted=false;}
+function step(dt){
+  t+=dt;stT+=dt;const d=-bZ;let target=12.5;
+  if(stage===0){target=d>215?12.5:19.6;if(kmh()>55&&d<235){stage=1;stT=0;}}
+  else if(stage===1){target=mode==='ignore'?19.6:12.5;
+    if(mode==='comply'&&kmh()<50){stage=5;stT=0;}
+    else if(mode==='ignore'&&stT>3.6&&kmh()>55){stage=2;stT=0;}}
+  else if(stage===2){target=stT>.9?7:19.6;if(bZ>-1)stage=3;}
+  else if(stage===3){target=8;if(bZ>9){stage=4;stT=0;}}
+  else if(stage===4){target=12.5;}
+  else if(stage===5){target=12.5;}
+  const a=target>v?2.6:4.2;v+=Math.sign(target-v)*Math.min(Math.abs(target-v),a*dt);
+  const dz=v*dt;dist+=dz;bZ+=dz;
+  items.forEach(o=>{o.position.z+=dz;if(o.position.z>12)o.position.z-=SPAN;});
+  roadT.offset.y+=dz/20;
+  // bump height
+  const up=stage===2||stage===3;h+=((up?1:0)-h)*Math.min(1,dt*(up?2.2:1.6));
+  if(stage===2&&stT<1.6)h=Math.min(h,stT/1.6);
+  body.position.y=-.15+h*.28;leds.position.y=body.position.y;
+  ledM.emissiveIntensity=up?(Math.sin(t*10)>0?2.2:.4):0;
+  rled.material.emissiveIntensity=Math.sin(t*6)>0?1.4:.2;
+  bump.position.z=bZ;
+  if(!jolted&&bZ>-1.2&&h>.5){jolted=true;view.classList.remove('jolt');void view.offsetWidth;view.classList.add('jolt');}
+  if(bZ>30)reset();
+}
+function ui(){
+  const k=Math.round(kmh());$('spd').textContent=k;
+  const col=k>55?(stage>=2?'#ef3b2d':'#f2a900'):'#2fbf71';$('arc').setAttribute('stroke',col);$('arc').setAttribute('stroke-dasharray',`${Math.min(235,k/120*235).toFixed(1)} 314`);
+  const d=Math.max(0,Math.round(-bZ));
+  if(stage===0){if(k>55)setScr('warn','Speed limit 50','Slow down',`You are at ${k} km/h`);else setScr('','Sousse','19° · Partly cloudy','Avenue Habib Bourguiba · 1.2 km');flow(0);}
+  else if(stage===1){setScr('warn','First alert','Speed limit 50 · slow down',`You are at ${k} km/h`);flow(1);}
+  else if(stage===2){if(stT<1.8){setScr('bad','Second alert','Speed bump activating',`Still ${k} km/h · bump rising ${d} m ahead`);flow(2);}else{setScr('bad','Smart speed bump','Bump raised ahead',`${d} m · reduce speed`);flow(3);}}
+  else if(stage===3){setScr('bad','Smart speed bump','Passing the bump',`${k} km/h`);flow(3);}
+  else if(stage===4){setScr('ok','Thank you','Bump lowering behind you','Back to normal driving');flow(4);}
+  else if(stage===5){setScr('ok','Thank you','Speed back under the limit','The bump stays down');flow(1);}
+  const n=new Date();$('clk').textContent=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+}
+cam.position.set(1.35,1.18,0);cam.lookAt(1.35,1.0,-30);
+function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=r.width<600?72:62;cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(view);resize();
+let last=performance.now(),acc=0;
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(playing)step(dt);acc+=dt;if(acc>.1){acc=0;ui();}
+  cam.position.y=1.18+(playing?Math.sin(t*9)*.004:0);renderer.render(scene,cam);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);ui();
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+}));
+const pb=$('play');const sync=()=>{pb.textContent=playing?'Pause':'Play';pb.setAttribute('aria-pressed',String(!playing));};sync();
+pb.addEventListener('click',()=>{playing=!playing;sync();});
+}
+}
+</script>
+</body>
+</html>

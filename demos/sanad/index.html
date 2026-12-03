@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanad 4.0 demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caring and concrete; a harvest day seen through the harvester's own eyes
+   IDEA: a smart belt that feels the back bend over the net and buzzes before damage builds up
+   PICTURE: first-person olive harvest, picking overhead then bending to the net; a posture silhouette and timeline on the HUD
+   COLOUR and TYPE: grove greens and soil, harvest-net green, status green / amber / red; Manrope
+   LAYOUT: short title, wide first-person view with belt HUD inside, mode switch and comparison beneath */
+:root{color-scheme:light dark;--bg:light-dark(#eeeee6,#141711);--ink:light-dark(#1f2318,#e9ebe0);--mut:light-dark(#5f6552,#a5ab96);--card:light-dark(#fff,#1d2119);--line:light-dark(#d5d7c8,#30352a);--ok:#3fbf6a;--warn:#f2b705;--bad:#ff4d3d;--s:var(--ok)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:auto}
+.top{padding-bottom:0}
+h1{font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+.lede{margin:0;color:var(--mut);max-width:68ch}
+.view{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#cfe0e8;user-select:none;-webkit-user-select:none}
+.view>canvas{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);display:block}
+.view.buzz>canvas{animation:buzz .09s linear infinite}
+@keyframes buzz{0%{transform:translate(0,0)}25%{transform:translate(-5px,3px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-3px,-4px)}100%{transform:translate(0,0)}}
+.hud{position:absolute;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px #0008}
+.bar{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px}
+.belt{position:absolute;left:16px;bottom:16px;width:min(250px,42%);padding:12px;border-radius:14px;background:#151a12b8;backdrop-filter:blur(6px);border-top:3px solid var(--s);text-shadow:none}
+.belt h3{margin:0;font-size:13px;font-weight:600;opacity:.8}
+.belt .ang{font-size:40px;font-weight:800;line-height:1;color:var(--s);font-variant-numeric:tabular-nums}
+.belt .ang small{font-size:14px;color:#fffc;font-weight:600;margin-left:4px}
+.belt svg{display:block;width:100%;height:auto;margin-top:4px}
+.prog{height:6px;border-radius:3px;background:#ffffff26;overflow:hidden;margin-top:6px}
+.prog div{height:100%;width:0;background:var(--s)}
+.belt p{margin:4px 0 0;font-size:12px;opacity:.85}
+.tl{position:absolute;right:16px;bottom:16px;width:min(300px,46%);height:96px;padding:10px 12px;border-radius:14px;background:#151a12b8;text-shadow:none}
+.tl h3{margin:0 0 4px;font-size:13px;font-weight:600;opacity:.8}
+.tl canvas{width:100%;height:58px;display:block}
+.alert{position:absolute;left:50%;top:46px;transform:translate(-50%,-10px);padding:10px 16px;border-radius:12px;background:#151a12e6;border-left:4px solid var(--bad);font-weight:600;font-size:15px;opacity:0;transition:.3s;text-shadow:none;max-width:calc(100% - 32px);text-align:center}
+.alert.on{opacity:1;transform:translate(-50%,0)}
+.alert small{display:block;font-weight:400;opacity:.8;font-size:13px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.seg{display:flex;gap:4px}
+button{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{margin:0 0 8px;font-size:16px;font-weight:800}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kv b{display:block;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv span{font-size:13px;color:var(--mut)}
+.card.on{border-color:var(--ink)}
+.note{font-size:13px;color:var(--mut);margin:12px 0 0;max-width:80ch}
+.err{position:absolute;inset:0;display:grid;place-items:center;color:#1f2318;padding:20px;text-align:center}
+.embed .top,.embed .note{display:none}.embed .band{padding:0}.embed .view{border-radius:0}
+@media(max-width:700px){.tl{display:none}.belt{width:min(240px,62%)}}
+@media(max-width:600px){.view{aspect-ratio:4/5}.cmp{grid-template-columns:minmax(0,1fr)}.bar{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.view.buzz>canvas{animation:none;outline:6px solid var(--bad);outline-offset:-18px}}
+.embed .view,.embed .fig{aspect-ratio:auto;height:calc(100vh - 64px);min-height:300px}.embed .ctrls{margin:10px}
+</style>
+<script>if(location.hash==='#embed'){document.documentElement.classList.add('embed')}</script>
+</head>
+<body>
+<header class="band top">
+  <h1>Sanad 4.0: a belt that protects the harvester's back</h1>
+  <p class="lede">You are an olive harvester. You pick overhead, then bend over the net to gather the olives. The belt measures how far your back is bent and for how long, and vibrates before the strain builds up.</p>
+</header>
+<main class="band">
+  <div class="view" id="view">
+    <canvas id="c"></canvas>
+    <div class="hud">
+      <div class="bar"><span id="phase">Picking</span><span id="clock">Shift 00:00</span></div>
+      <div class="alert" id="alert">Sanad vibrated: straighten up<small>Bend your knees to reach the net</small></div>
+      <div class="belt" id="belt">
+        <h3>Back angle (belt sensor)</h3>
+        <div class="ang" id="ang">0°<small>forward bend</small></div>
+        <svg viewBox="0 0 220 120" aria-hidden="true">
+          <line x1="0" y1="114" x2="220" y2="114" stroke="#ffffff40" stroke-width="2"/>
+          <path d="M150 112 A60 60 0 0 0 110 58" fill="none" stroke="#ffffff20" stroke-width="2"/>
+          <line x1="110" y1="64" x2="102" y2="113" stroke="#fff" stroke-width="7" stroke-linecap="round" id="legA"/>
+          <line x1="110" y1="64" x2="120" y2="113" stroke="#fff" stroke-width="7" stroke-linecap="round" id="legB"/>
+          <g id="torso"><line x1="110" y1="64" x2="110" y2="20" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="110" cy="8" r="9" fill="#fff"/>
+            <line x1="110" y1="26" x2="122" y2="44" stroke="#fff" stroke-width="5" stroke-linecap="round" id="arm"/></g>
+          <rect x="100" y="56" width="20" height="12" rx="3" id="beltR" fill="#3fbf6a"/>
+          <circle cx="110" cy="62" r="14" fill="none" stroke-width="2" id="ring" opacity="0"/>
+        </svg>
+        <div class="prog"><div id="prog"></div></div>
+        <p id="bent">Upright</p>
+      </div>
+      <div class="tl"><h3>Last 60 s · above the line = risky bend</h3><canvas id="tl"></canvas></div>
+    </div>
+  </div>
+  <div class="ctrls">
+    <div class="seg" role="group" aria-label="Belt mode">
+      <button data-m="1" aria-pressed="true">With Sanad</button>
+      <button data-m="0" aria-pressed="false">Without Sanad</button>
+    </div>
+    <button id="play" aria-pressed="false">Pause</button>
+    <button id="ff" aria-pressed="false">Fast-forward</button>
+  </div>
+  <div class="cmp">
+    <div class="card on" id="k1"><h2>With Sanad</h2><div class="kv"><div><b id="r1">0%</b><span>time in risky bend</span></div><div><b id="l1">0 s</b><span>longest bend</span></div><div><b id="a1">0</b><span>vibration alerts</span></div></div></div>
+    <div class="card" id="k0"><h2>Without Sanad</h2><div class="kv"><div><b id="r0">–</b><span>time in risky bend</span></div><div><b id="l0">–</b><span>longest bend</span></div><div><b id="a0">0</b><span>vibration alerts</span></div></div></div>
+  </div>
+  <p class="note">Concept demo made for this portfolio. The 45° risk threshold, the 5-second alert delay and the harvester's behaviour are illustrative, not measured results.</p>
+</main>
+<script src="../lib/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const view=$('view');
+if(!window.THREE){view.insertAdjacentHTML('beforeend','<div class="err">The 3D view could not load. Please refresh.</div>');}
+else{
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(11);
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xd6e6ee);scene.fog=new THREE.Fog(0xd6e6ee,18,70);
+const cam=new THREE.PerspectiveCamera(66,16/9,.05,200);cam.rotation.order='YXZ';
+scene.add(new THREE.HemisphereLight(0xfff8e8,0x6b5a3a,.7));
+const sun=new THREE.DirectionalLight(0xfff0d0,.6);sun.position.set(-10,20,8);scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.95,flatShading:true},o));
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),M(0x9a8461));ground.rotation.x=-Math.PI/2;scene.add(ground);
+const hillM=M(0x8d9a6b);
+[[-60,-110,40],[10,-120,55],[80,-100,45],[-100,-40,40],[110,-30,40],[0,110,60]].forEach(([x,z,s])=>{const h=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),hillM);h.scale.set(s,s*.22,s);h.position.set(x,-1,z);scene.add(h)});
+const trunkM=M(0x6b5a45),shadeM=new THREE.MeshBasicMaterial({color:0x8a7350,transparent:true,opacity:.45});
+const leafMs=[0x7e9160,0x8fa070,0x6d8052,0x9aab7f].map(c=>M(c));
+const blob=new THREE.IcosahedronGeometry(1,1),trunkG=new THREE.CylinderGeometry(.13,.24,1.7,7),limbG=new THREE.CylinderGeometry(.06,.11,1.3,6),shadeG=new THREE.CircleGeometry(2.4,20);
+function tree(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const t=new THREE.Mesh(trunkG,trunkM);t.position.y=.85;g.add(t);
+  for(let k=0;k<3;k++){const l=new THREE.Mesh(limbG,trunkM);const a=k*2.1+R();l.position.set(Math.cos(a)*.3,1.9,Math.sin(a)*.3);l.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6);g.add(l);}
+  for(let k=0;k<16;k++){const b=new THREE.Mesh(blob,leafMs[Math.floor(R()*4)]);const a=R()*6.3,d=.3+R()*1.3;b.position.set(Math.cos(a)*d,2.2+R()*1.1,Math.sin(a)*d);const s=.45+R()*.4;b.scale.set(s,s*.75,s);g.add(b);}
+  const sh=new THREE.Mesh(shadeG,shadeM);sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);return g;}
+for(let r=-4;r<6;r++)for(let c=-3;c<4;c++){if(r===0&&c===0)continue;tree(c*7+(R()-.5)*.8,-r*7+(R()-.5)*.8);}
+tree(0,0);
+// harvest net with olives
+const net=new THREE.Mesh(new THREE.CircleGeometry(4.2,40),new THREE.MeshStandardMaterial({color:0x2e5a3a,roughness:.9}));net.rotation.x=-Math.PI/2;net.position.y=.03;scene.add(net);
+const grid=new THREE.Mesh(new THREE.RingGeometry(.3,4.2,28,5),new THREE.MeshBasicMaterial({color:0x4b7a55,wireframe:true}));grid.rotation.x=-Math.PI/2;grid.position.y=.035;scene.add(grid);
+const oliveG=new THREE.SphereGeometry(.028,8,6),oliveMs=[0x2b1d2e,0x3d2a3f,0x4f5a2a,0x231a22].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.35}));
+for(let i=0;i<900;i++){const a=R()*6.3,d=.4+Math.sqrt(R())*3.6;const o=new THREE.Mesh(oliveG,oliveMs[Math.floor(R()*4)]);o.scale.set(1,.8,1.25);o.position.set(Math.cos(a)*d,.07,Math.sin(a)*d);scene.add(o);}
+const crate=new THREE.Mesh(new THREE.BoxGeometry(.6,.35,.45),M(0xa0743c));crate.position.set(2.6,.18,1.6);crate.rotation.y=.4;scene.add(crate);
+// ---------- harvest cycle
+let mode=1,speed=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,shift=0;
+let phase='pick',pt=0,spot=0,angle=8,bendT=0,alerted=false;
+const stats={1:{risky:0,total:0,longest:0,alerts:0},0:{risky:0,total:0,longest:0,alerts:0}};
+const spots=[0,1.1,2.3,3.5,4.6,5.6].map(a=>a);
+const hist=[];
+const D={pick:5.5,bend:1.4,rise:1.4};
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+function camFor(a,yawA){ // a: 0 upright picking, 1 bent at the net
+  const r=1.9,cx=Math.sin(yawA)*r,cz=Math.cos(yawA)*r;
+  const lean=a*.6;
+  cam.position.set(cx-Math.sin(yawA)*lean,1.62-a*.5,cz-Math.cos(yawA)*lean);
+  cam.rotation.y=yawA;cam.rotation.x=.42*(1-a)-.78*a;
+}
+function step(dt){
+  pt+=dt;shift+=dt;
+  let a=0;
+  if(phase==='pick'){a=0;angle=6+Math.sin(shift*1.7)*3;if(pt>D.pick){phase='bend';pt=0;}}
+  else if(phase==='bend'){a=ease(Math.min(1,pt/D.bend));angle=6+a*58;if(pt>D.bend){phase='gather';pt=0;bendT=0;alerted=false;}}
+  else if(phase==='gather'){a=1;angle=62+Math.sin(shift*1.3)*4;
+    const lim=mode?(alerted?bendT+0:99):13;
+    if(mode&&!alerted&&bendT>=5){alerted=true;stats[mode].alerts++;buzz();pt=0;}
+    if((mode&&alerted&&pt>1.3)||(!mode&&bendT>13)){stats[mode].longest=Math.max(stats[mode].longest,bendT);phase='rise';pt=0;spot=(spot+1)%spots.length;}}
+  else if(phase==='rise'){a=1-ease(Math.min(1,pt/D.rise));angle=6+a*58;if(pt>D.rise){phase='pick';pt=0;}}
+  if(angle>45){bendT+=dt;stats[mode].risky+=dt;}else if(phase!=='gather')bendT=0;
+  stats[mode].total+=dt;
+  if(phase==='gather'||phase==='bend')stats[mode].longest=Math.max(stats[mode].longest,bendT);
+  // during rise keep yaw on previous spot until upright
+  const yawA=spots[phase==='rise'?(spot+spots.length-1)%spots.length:spot]+Math.sin(shift*.5)*.15;
+  camFor(a,yawA);
+  hist.push(angle);if(hist.length>600)hist.shift();
+}
+let buzzTO=0;
+function buzz(){view.classList.add('buzz');$('alert').classList.add('on');try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
+  clearTimeout(buzzTO);buzzTO=setTimeout(()=>{view.classList.remove('buzz');setTimeout(()=>$('alert').classList.remove('on'),1400)},900/speed);}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let uiAcc=0;
+function ui(){
+  const risky=angle>45,crit=mode&&alerted&&phase==='gather';
+  const sv=crit?'var(--bad)':risky?'var(--warn)':'var(--ok)';document.documentElement.style.setProperty('--s',sv);
+  $('ang').firstChild.textContent=Math.round(angle)+'°';
+  $('torso').setAttribute('transform',`rotate(${angle.toFixed(1)} 110 64)`);
+  const knee=phase==='gather'||phase==='bend'?Math.min(angle,60)*.12:0;
+  $('beltR').setAttribute('fill',crit?'#ff4d3d':risky?'#f2b705':'#3fbf6a');
+  $('ring').setAttribute('stroke','#ff4d3d');$('ring').setAttribute('opacity',view.classList.contains('buzz')?(Math.sin(performance.now()/40)>0?1:.3):0);
+  $('arm').setAttribute('x2',phase==='pick'?100:122);$('arm').setAttribute('y2',phase==='pick'?-4:44);
+  $('prog').style.width=Math.min(100,bendT/5*100)+'%';
+  $('bent').textContent=risky?`Bent for ${bendT.toFixed(1)} s${mode?' · alert at 5 s':''}`:'Upright';
+  $('phase').textContent={pick:'Picking overhead',bend:'Bending to the net',gather:'Gathering olives',rise:'Standing up'}[phase];
+  const s=Math.floor(shift);$('clock').textContent=`Shift ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  for(const m of[1,0]){const st=stats[m];if(!st.total)continue;$('r'+m).textContent=Math.round(st.risky/st.total*100)+'%';$('l'+m).textContent=st.longest.toFixed(1)+' s';$('a'+m).textContent=st.alerts;}
+  drawTl();
+}
+function drawTl(){const c=$('tl'),r=c.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);
+  if(c.width!==Math.round(r.width*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);
+  const W=r.width,H=r.height,Y=v=>H-2-v/80*(H-4);
+  x.strokeStyle='#ffffff55';x.setLineDash([3,3]);x.beginPath();x.moveTo(0,Y(45));x.lineTo(W,Y(45));x.stroke();x.setLineDash([]);
+  if(hist.length<2)return;const n=hist.length,X=i=>W-(n-1-i)/599*W;
+  x.save();x.beginPath();x.rect(0,0,W,Y(45));x.clip();x.fillStyle='#ff4d3d88';x.beginPath();x.moveTo(X(0),Y(45));hist.forEach((v,i)=>x.lineTo(X(i),Y(Math.max(45,v))));x.lineTo(X(n-1),Y(45));x.fill();x.restore();
+  x.strokeStyle='#fff';x.lineWidth=1.6;x.beginPath();hist.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke();
+  x.fillStyle='#ffffffaa';x.font='10px Manrope,sans-serif';x.fillText('45°',2,Y(45)-3);}
+function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width+24,r.height+24,false);cam.aspect=r.width/r.height;cam.fov=r.width<600?74:66;cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(view);resize();
+camFor(0,spots[0]);
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(playing){t+=dt;acc+=dt*speed;while(acc>=.1){step(.1);acc-=.1;}}
+  uiAcc+=dt;if(uiAcc>.1){uiAcc=0;ui();}
+  renderer.render(scene,cam);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);ui();
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{mode=+b.dataset.m;
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('k1').classList.toggle('on',mode===1);$('k0').classList.toggle('on',mode===0);alerted=false;}));
+const pb=$('play');const sync=()=>{pb.textContent=playing?'Pause':'Play';pb.setAttribute('aria-pressed',String(!playing));};sync();
+pb.addEventListener('click',()=>{playing=!playing;sync();});
+$('ff').addEventListener('click',e=>{speed=speed===1?3:1;e.currentTarget.setAttribute('aria-pressed',String(speed>1));});
+}
+}
+</script>
+</body>
+</html>

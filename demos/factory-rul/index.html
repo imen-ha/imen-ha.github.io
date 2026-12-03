@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factory floor RUL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: on the plant floor, through a technician's smart glasses; calm, operational
+   IDEA: an AR maintenance headset walking the pump line, each machine wearing its remaining life
+   PICTURE: a 3D factory aisle in first person, floating RUL tags, a reticle that inspects what you look at
+   COLOUR and TYPE: concrete and motor blue, safety yellow lanes, status green/amber/red; Barlow + Barlow Condensed
+   LAYOUT: short title, wide headset view with HUD inside, controls beneath */
+:root{color-scheme:light dark;--bg:light-dark(#ebe9e4,#14171a);--ink:light-dark(#1d1f22,#e7e6e1);--mut:light-dark(#62656b,#a2a5ab);--card:light-dark(#fff,#1e2125);--line:light-dark(#d6d3cc,#30343a);--ok:#3ccf7f;--warn:#f2b705;--bad:#ff4d3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:auto}
+.top{padding-bottom:0}
+h1{font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+.lede{margin:0;color:var(--mut);max-width:66ch}
+.view{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#2a2e33;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none;color:#fff;font-family:"Barlow Condensed",sans-serif;text-shadow:0 1px 3px #0009}
+.corner{position:absolute;width:28px;height:28px;border:2px solid #ffffffcc}
+.c1{top:12px;left:12px;border-right:0;border-bottom:0}.c2{top:12px;right:12px;border-left:0;border-bottom:0}.c3{bottom:12px;right:12px;border-left:0;border-top:0}.c4{bottom:12px;left:12px;border-right:0;border-top:0}
+.bar{position:absolute;top:18px;left:50px;right:50px;display:flex;justify-content:space-between;gap:12px;font-size:15px;letter-spacing:.02em}
+.rec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:1px}
+.ret{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:1.5px solid #ffffffaa;border-radius:50%;transition:transform .2s,border-color .2s}
+.ret::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;border-radius:50%}
+.ret.lock{transform:scale(1.35);border-color:var(--s,#fff)}
+.tag{position:absolute;left:0;top:0;padding:3px 8px 4px;border-radius:6px;background:#0c1218b3;border-left:3px solid var(--s);font-size:14px;line-height:1.15;white-space:nowrap;will-change:transform}
+.tag b{font-weight:700;font-size:15px;display:block}
+.panel{position:absolute;right:16px;bottom:16px;width:min(270px,44%);padding:12px 14px;border-radius:12px;background:#0c1218c4;backdrop-filter:blur(6px);border-top:3px solid var(--s,#fff);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;font-family:Barlow,sans-serif}
+.panel.on{opacity:1;transform:none}
+.panel h3{margin:0;font:700 18px "Barlow Condensed",sans-serif}
+.panel .sub{font-size:13px;opacity:.75;margin:0 0 6px}
+.panel .rul{font:700 44px/1 "Barlow Condensed",sans-serif;color:var(--s);white-space:nowrap}
+.panel .rul small{font-size:16px;color:#fffb;margin-left:4px}
+.panel dl{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;margin:8px 0 6px;font-size:13px}
+.panel dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel canvas{position:static;width:100%;height:38px}
+.units{position:absolute;left:16px;bottom:16px;width:170px;display:grid;gap:4px;font-size:14px;padding:10px;border-radius:12px;background:#0c121899}
+.u{display:grid;grid-template-columns:38px 1fr 44px;gap:6px;align-items:center}
+.u i{height:5px;border-radius:3px;background:#ffffff30;overflow:hidden;display:block}
+.u i span{display:block;height:100%;background:var(--s)}
+.u em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.toast{position:absolute;left:50%;top:52px;transform:translate(-50%,-12px);width:min(440px,calc(100% - 32px));padding:10px 14px;border-radius:12px;background:#0c1218e0;border-left:4px solid var(--bad);font-family:Barlow,sans-serif;font-size:15px;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast p{margin:0 0 8px}
+.toast button{min-height:36px;font-size:14px;background:#ffffff1f;color:#fff;border-color:#ffffff40;margin-right:6px}
+.toast button.go{background:var(--bad);border-color:var(--bad)}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:500 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid #2f5d8a;outline-offset:2px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.err{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:20px;text-align:center}
+@media(max-width:700px){.units{display:none}.panel{width:auto;left:16px}}
+@media(max-width:600px){.view{aspect-ratio:4/5}.bar{font-size:13px}.bar .hide{display:none}.tag{font-size:12px}.tag b{font-size:13px}}
+.embed .top,.embed .note{display:none}.embed .band{padding:0}.embed .fig,.embed .view{border-radius:0}
+.embed .view,.embed .fig{aspect-ratio:auto;height:calc(100vh - 64px);min-height:300px}.embed .ctrls{margin:10px}
+</style>
+<script>if(location.hash==='#embed'){document.documentElement.classList.add('embed')}</script>
+</head>
+<body>
+<header class="band top">
+  <h1>Walking the pump line with remaining useful life in view</h1>
+  <p class="lede">A technician's headset view of the factory floor. Each motor-pump unit shows the model's live estimate of how many operating hours it has left. Look at a machine to inspect its sensors. When one heads for failure, a work order appears before it breaks.</p>
+</header>
+<main class="band">
+  <div class="view" id="view">
+    <canvas id="c"></canvas>
+    <div class="hud">
+      <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+      <div class="bar"><span class="rec" id="clock">REC 00:00</span><span class="hide">Line 2 · Pump station · 6 units monitored</span><span id="mode">Walk</span></div>
+      <div id="tags"></div>
+      <div class="ret" id="ret"></div>
+      <div class="units" id="units"></div>
+      <div class="panel" id="panel">
+        <h3 id="pId">P-01</h3><p class="sub">Motor-pump unit · line 2</p>
+        <div class="rul" id="pRul">0<small>h left</small></div>
+        <dl><dt>Uncertainty</dt><dd id="pBand"></dd><dt>Health index</dt><dd id="pHi"></dd><dt>Vibration RMS</dt><dd id="pVib"></dd><dt>Bearing temp</dt><dd id="pTmp"></dd><dt>Motor current</dt><dd id="pAmp"></dd></dl>
+        <canvas id="pSpark"></canvas>
+      </div>
+      <div class="toast" id="toast"><p id="tMsg"></p><button class="go" id="tFix">Dispatch maintenance</button><button id="tLook">Look at it</button></div>
+    </div>
+  </div>
+  <div class="ctrls">
+    <button id="play" aria-pressed="false">Pause</button>
+    <button id="ff" aria-pressed="false">Fast-forward</button>
+    <button id="fault">Inject bearing fault</button>
+    <button id="reset">Reset all units</button>
+  </div>
+  <p class="note">Drag the view to look around. Simulated plant and sensor data made for this portfolio; thresholds (100 h warning, 40 h critical) and error bands are illustrative.</p>
+</main>
+<script src="../lib/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const view=$('view'),cv=$('c');
+if(!window.THREE){view.insertAdjacentHTML('beforeend','<div class="err">The 3D view could not load. Please refresh.</div>');}
+else{
+const n=()=>(Math.random()-.5)*2;
+const ST=['#3ccf7f','#f2b705','#ff4d3d'];
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc9cdd0);scene.fog=new THREE.Fog(0xc9cdd0,16,44);
+const cam=new THREE.PerspectiveCamera(62,16/9,.1,100);cam.rotation.order='YXZ';
+scene.add(new THREE.HemisphereLight(0xffffff,0x5a5a55,.95));
+const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(5,12,4);scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.15},o));
+const box=(w,h,d,m,x,y,z,p=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+const cyl=(r,h,m,x,y,z,p,rx=0,rz=0,seg=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);p.add(o);return o};
+// building
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(26,64),M(0x9c9e9b,{roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.z=-14;scene.add(floor);
+const yel=M(0xf2b705,{roughness:.6});
+for(const x of[-2.3,2.3])box(.12,.01,60,yel,x,.006,-14);
+for(const x of[-6.8,6.8])box(.12,.01,60,yel,x,.006,-14);
+const wall=M(0xb7bcc0,{roughness:.9});
+box(26,9,.3,wall,0,4.5,-44);for(const x of[-12,12])box(.3,9,64,wall,x,4.5,-14);
+box(26,.3,64,M(0x6a7076),0,8.2,-14);
+const lamp=new THREE.MeshBasicMaterial({color:0xfdfbf2});
+for(let z=4;z>-42;z-=6)for(const x of[-4.5,4.5])box(.6,.08,2.6,lamp,x,8,z);
+const colM=M(0x8a9095);
+for(let z=2;z>-42;z-=8)for(const x of[-9.5,9.5]){box(.6,8,.6,colM,x,4,z);box(.64,1,.64,yel,x,.5,z);}
+const pipeM=M(0x9aa3aa,{metalness:.5,roughness:.4});
+for(const x of[-5.6,5.6])cyl(.16,60,pipeM,x,5,-14,scene,Math.PI/2);
+// machines
+const blue=M(0x2f5d8a,{metalness:.3,roughness:.5}),dark=M(0x3d4349),steel=M(0x8d959c,{metalness:.55,roughness:.35});
+const spots=[[-1,-2],[1,-2],[-1,-10],[1,-10],[-1,-18],[1,-18]];
+const units=spots.map(([s,z],i)=>{
+  const g=new THREE.Group();g.position.set(s*4.4,0,z);g.rotation.y=s<0?Math.PI:0;scene.add(g);
+  box(3.4,.3,1.6,dark,0,.15,0,g);
+  box(1.2,.35,1,dark,-.7,.45,0,g);
+  cyl(.55,1.6,blue,-.7,.95,0,g,0,Math.PI/2);
+  for(let k=0;k<6;k++)cyl(.6,.05,blue,-1.35+k*.26,.95,0,g,0,Math.PI/2);
+  box(.42,.3,.42,blue,-.7,1.6,0,g);
+  const spin=new THREE.Group();spin.position.set(-1.55,.95,0);g.add(spin);
+  cyl(.42,.08,dark,0,0,0,spin,0,Math.PI/2);box(.1,.8,.12,steel,0,0,0,spin).position.x=-.05;
+  cyl(.18,.5,steel,.3,.95,0,g,0,Math.PI/2);
+  box(.5,.45,.9,dark,.95,.5,0,g);
+  cyl(.62,.5,steel,.95,.95,0,g,0,Math.PI/2);
+  cyl(.15,4,steel,1.2,3,0,g);
+  cyl(.15,1.4,steel,.55,.95,.55,g,Math.PI/2);
+  cyl(.03,.7,dark,-1.4,1.8,.55,g);
+  const lights=[0,1,2].map(k=>{const m=new THREE.MeshStandardMaterial({color:0x222222,emissive:0x000000,roughness:.4});cyl(.09,.14,m,-1.4,2.2+k*.16,.55,g,0,0,16).material=m;return m});
+  const el=document.createElement('div');el.className='tag';$('tags').appendChild(el);
+  const row=document.createElement('div');row.className='u';$('units').appendChild(row);
+  return{id:'P-0'+(i+1),g,spin,lights,el,row,base:g.position.clone(),T:320+Math.random()*80,age:40+Math.random()*120,rate:.5,pred:0,lvl:-1,failed:false,hist:[],anchor:new THREE.Vector3(s*4.4,2.75,z),cur:{}};
+});
+units[2].age=170;units[2].T=300;units[2].rate=3;
+units.forEach(u=>u.pred=u.T-u.age);
+const hp=u=>Math.max(0,1-Math.pow(u.age/u.T,2.2));
+const statusOf=u=>u.failed?2:u.pred<40?2:u.pred<100?1:0;
+function setLights(u,blink){const l=statusOf(u);const cols=[0xff4d3d,0xf2b705,0x3ccf7f];
+  u.lights.forEach((m,k)=>{const on=(2-k)===l&&(!u.failed||blink);m.color.setHex(on?cols[k]:0x2a2a2a);m.emissive.setHex(on?cols[k]:0);m.emissiveIntensity=on?.9:0;});}
+// toast
+let toastU=null;
+function toast(u,msg){toastU=u;$('tMsg').textContent=msg;$('toast').style.borderLeftColor=ST[statusOf(u)];$('toast').classList.add('on');}
+function service(u){u.age=0;u.T=320+Math.random()*80;u.rate=.5;u.failed=false;u.pred=u.T;u.hist=[];u.lvl=0;
+  if(toastU===u){$('toast').classList.remove('on');toastU=null;}}
+// sim
+let t=0,simT=0,speed=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let yaw=0,uYaw=0,uPitch=0,lookU=null,lookTime=0,dragging=false,px=0,py=0,wo=1041;
+function sample(u){
+  const h=hp(u),d=1-h,tr=Math.max(0,u.T-u.age);
+  u.pred=u.failed?0:Math.max(0,u.pred*.7+(tr+tr*.1*n()+n()*3)*.3);
+  u.band=Math.max(3,tr*.15+5);
+  u.cur={h,vib:1.2+6.5*Math.pow(d,1.5)+n()*.2,tmp:52+28*d+n()*.6,amp:u.failed?0:8.1+1.6*d+n()*.1};
+  u.hist.push(u.pred);if(u.hist.length>60)u.hist.shift();
+  const l=statusOf(u);
+  if(l!==u.lvl){if(u.lvl>=0&&l===2&&!u.failed)toast(u,`${u.id} critical: bearing wear, about ${Math.round(u.pred)} h left. Work order WO-${++wo} created.`);
+    else if(u.lvl>=0&&l===1)toast(u,`${u.id} entering maintenance window: ${Math.round(u.pred)} h left.`);
+    u.lvl=l;}
+}
+units.forEach(sample);
+const v3=new THREE.Vector3();
+function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=r.width<600?72:62;cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(view);resize();
+const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
+let target=null,acc=0;
+function frame(dt){
+  if(playing){t+=dt;simT+=dt*2*speed;
+    units.forEach(u=>{if(!u.failed){u.age+=dt*2*speed*u.rate;if(u.age>=u.T){u.failed=true;u.pred=0;toast(u,`${u.id} stopped: unplanned failure. This is the downtime RUL prediction avoids.`);}}});}
+  // camera path: ping-pong walk down the aisle
+  const p=(t*.75)%64,fwd=p<32,z=fwd?5-p:5-(64-p);
+  let base=fwd?0:Math.PI;base+=Math.sin(t*.35)*.55;
+  if(lookU&&lookTime>0){lookTime-=dt;const a=lookU.anchor;base=Math.atan2(-(a.x-cam.position.x),-(a.z-cam.position.z));}
+  yaw+=angDiff(yaw,base+uYaw)*Math.min(1,dt*2.5);
+  if(!dragging){uYaw*=1-Math.min(1,dt*.4);uPitch*=1-Math.min(1,dt*.8);}
+  cam.position.set(Math.sin(t*.2)*.4,1.65+(playing?Math.sin(t*5.5)*.015:0),z);
+  cam.rotation.y=yaw;cam.rotation.x=-.08+uPitch;
+  $('mode').textContent=lookTime>0?'Inspect':playing?'Walk':'Hold';
+  const W=view.clientWidth,H=view.clientHeight;let best=1e9;target=null;
+  units.forEach(u=>{
+    const h=hp(u),amp=u.failed?0:.002+.035*Math.pow(1-h,2);
+    u.g.position.set(u.base.x+n()*amp,n()*amp*.5,u.base.z+n()*amp);
+    if(!u.failed&&playing)u.spin.rotation.x+=dt*18;
+    setLights(u,Math.floor(t*3)%2===0);
+    v3.copy(u.anchor).project(cam);
+    const dist=cam.position.distanceTo(u.anchor),vis=v3.z<1&&Math.abs(v3.x)<1.15&&Math.abs(v3.y)<1.15&&dist<24;
+    const sx=(v3.x+1)/2*W,sy=(1-v3.y)/2*H;
+    u.el.style.display=vis?'block':'none';
+    if(vis){u.el.style.transform=`translate(${(sx-40).toFixed(1)}px,${(sy-20).toFixed(1)}px)`;
+      const dc=Math.hypot(sx-W/2,sy-H/2-H*.08);if(dc<Math.min(W,H)*.28&&dist<14&&dc<best){best=dc;target=u;}}
+  });
+  acc+=dt;if(acc>.4||!playing){acc=0;if(playing)units.forEach(sample);ui();}
+  renderer.render(scene,cam);
+}
+function ui(){
+  const s=Math.floor(t);$('clock').textContent=`REC ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  units.forEach(u=>{const c=ST[statusOf(u)];u.el.style.setProperty('--s',c);
+    u.el.innerHTML=`<b>${u.id}</b>${u.failed?'STOPPED':`RUL ${Math.round(u.pred)} h`}`;
+    u.row.style.setProperty('--s',c);
+    u.row.innerHTML=`<span>${u.id}</span><i><span style="width:${Math.min(100,u.pred/350*100).toFixed(0)}%"></span></i><em>${u.failed?'stop':Math.round(u.pred)+' h'}</em>`;});
+  const ret=$('ret'),pn=$('panel');
+  if(target){const u=target,c=ST[statusOf(u)];ret.classList.add('lock');ret.style.setProperty('--s',c);pn.classList.add('on');pn.style.setProperty('--s',c);
+    $('pId').textContent=`${u.id} · ${u.failed?'Stopped':['Healthy','Plan maintenance','Critical'][statusOf(u)]}`;
+    $('pRul').firstChild.textContent=u.failed?'0':Math.round(u.pred);
+    $('pBand').textContent=`± ${Math.round(u.band)} h`;$('pHi').textContent=u.cur.h.toFixed(2);
+    $('pVib').textContent=u.cur.vib.toFixed(2)+' mm/s';$('pTmp').textContent=u.cur.tmp.toFixed(1)+' °C';$('pAmp').textContent=u.cur.amp.toFixed(2)+' A';
+    spark(u,c);}
+  else{ret.classList.remove('lock');pn.classList.remove('on');}
+}
+function spark(u,c){const k=$('pSpark'),r=k.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
+  if(k.width!==Math.round(r.width*d)){k.width=Math.round(r.width*d);k.height=Math.round(r.height*d);}
+  const x=k.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);const hs=u.hist;if(hs.length<2)return;
+  const mx=Math.max(...hs,1);x.strokeStyle=c;x.lineWidth=2;x.beginPath();
+  hs.forEach((v,j)=>{const X=j/59*r.width,Y=r.height-3-v/mx*(r.height-6);j?x.lineTo(X,Y):x.moveTo(X,Y);});x.stroke();}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;frame(dt);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+// input
+view.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dragging=true;px=e.clientX;py=e.clientY;view.setPointerCapture(e.pointerId);view.style.cursor='grabbing';});
+view.addEventListener('pointermove',e=>{if(!dragging)return;uYaw+=(e.clientX-px)*.005;uPitch=Math.max(-.5,Math.min(.4,uPitch+(e.clientY-py)*.004));px=e.clientX;py=e.clientY;lookTime=0;});
+const up=()=>{dragging=false;view.style.cursor='grab';};view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+const pb=$('play');const sync=()=>{pb.textContent=playing?'Pause':'Play';pb.setAttribute('aria-pressed',String(!playing));};sync();
+pb.addEventListener('click',()=>{playing=!playing;sync();});
+$('ff').addEventListener('click',e=>{speed=speed===1?5:1;e.currentTarget.setAttribute('aria-pressed',String(speed>1));});
+$('fault').addEventListener('click',()=>{const ok=units.filter(u=>!u.failed&&statusOf(u)===0);if(!ok.length)return;
+  const u=ok[Math.floor(Math.random()*ok.length)];u.T=u.age+Math.max(60,(u.T-u.age)*.35);u.rate=3;toast(u,`${u.id}: bearing fault signature in the vibration spectrum. RUL estimate dropping.`);lookU=u;lookTime=4;});
+$('reset').addEventListener('click',()=>{units.forEach(service);units[2].age=170;units[2].T=300;units[2].rate=3;units.forEach(sample);});
+$('tFix').addEventListener('click',()=>{if(toastU){const u=toastU;service(u);sample(u);}});
+$('tLook').addEventListener('click',()=>{if(toastU){lookU=toastU;lookTime=5;}});
+}
+}
+</script>
+</body>
+</html>

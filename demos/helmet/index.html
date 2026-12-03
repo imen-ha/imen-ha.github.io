@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helmet detection camera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: site-safety control room; factual, no drama
+   IDEA: the feed of a smart camera bolted above a construction site, checking every head for a hard hat
+   PICTURE: high-angle 3D site with workers; green and red detection boxes; alerts reaching the supervisor
+   COLOUR and TYPE: dust, concrete and safety yellow; green = helmet, red = no helmet; Inter, mono inside the feed
+   LAYOUT: title, camera feed with supervisor panel beside it (stacked on phones), controls beneath */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#121417);--ink:light-dark(#16181b,#e8e9ea);--mut:light-dark(#5d6168,#a2a7ad);--card:light-dark(#fff,#1c1f23);--line:light-dark(#dedcd6,#2c3036);--ok:#22b35e;--bad:#ef3b2d;--acc:#2747c9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px);max-width:1240px;margin:auto}
+.top{padding-bottom:0}
+h1{font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 10px;text-wrap:balance;max-width:24ch}
+.lede{margin:0;color:var(--mut);max-width:68ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:stretch}
+.view{position:relative;width:100%;contain:layout paint;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#c9c2b4;user-select:none}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none;color:#fff;font:500 13px "JetBrains Mono",monospace;text-shadow:0 1px 3px #000c}
+.hud .tl{position:absolute;left:14px;top:12px}.hud .tr{position:absolute;right:14px;top:12px;text-align:right}
+.hud .bl{position:absolute;left:14px;bottom:12px}
+.rec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px}
+.flash{position:absolute;inset:0;border:4px solid var(--bad);opacity:0;transition:opacity .3s;pointer-events:none}
+.flash.on{opacity:1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel h2{margin:0;font-size:15px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kv b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kv span{font-size:12px;color:var(--mut)}
+.kv .bad b{color:var(--bad)}
+.alert{border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--ok) 10%,transparent);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent);font-size:14px;transition:.3s}
+.alert.bad{background:color-mix(in srgb,var(--bad) 10%,transparent);border-color:var(--bad)}
+.alert b{display:block}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px;max-height:200px;overflow:auto}
+.log li{display:flex;gap:8px;align-items:baseline}
+.log i{width:8px;height:8px;border-radius:50%;flex:none}
+.log time{flex:none;margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{font-size:13px;color:var(--mut);margin:12px 0 0;max-width:80ch}
+.err{position:absolute;inset:0;display:grid;place-items:center;color:#111;padding:20px;text-align:center}
+.embed .top,.embed .note{display:none}.embed .band{padding:10px}.embed .view{border-radius:12px;aspect-ratio:auto;height:calc(100vh - 84px);min-height:320px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.embed .view{height:60vh}}
+@media(max-width:600px){.view{aspect-ratio:4/5}.hud{font-size:11px}}
+</style>
+<script>if(location.hash==='#embed')document.documentElement.classList.add('embed')</script>
+</head>
+<body>
+<header class="band top">
+  <h1>A smart camera that checks every worker for a hard hat</h1>
+  <p class="lede">The camera watches the construction site and runs a detection model on its video. Each worker is marked as wearing a helmet or not, and the supervisor is alerted when someone is in the zone without one.</p>
+</header>
+<main class="band">
+  <div class="grid">
+    <div class="view" id="view">
+      <canvas id="c"></canvas><canvas id="ov"></canvas>
+      <div class="hud"><div class="tl"><span class="rec">REC</span> CAM-03 · Site zone B</div><div class="tr" id="clock">--:--:--</div><div class="bl" id="fps">Helmet detection · 15 fps</div></div>
+      <div class="flash" id="flash"></div>
+    </div>
+    <aside class="panel" aria-live="polite">
+      <h2>Supervisor view</h2>
+      <div class="kv"><div><b id="nW">0</b><span>workers in view</span></div><div class="bad"><b id="nB">0</b><span>without helmet</span></div><div><b id="nA">0</b><span>alerts today</span></div></div>
+      <div class="alert" id="al"><b>All workers protected</b><span>Zone B is compliant</span></div>
+      <div><h2 style="margin-bottom:8px">Event log</h2><ul class="log" id="log"></ul></div>
+    </aside>
+  </div>
+  <div class="ctrls"><button id="play" aria-pressed="false">Pause</button><button id="boxes" aria-pressed="true">Detection boxes</button><button id="more">Send a worker in without a helmet</button></div>
+  <p class="note">Simulated site and detections made for this portfolio. Confidence scores and timings are illustrative.</p>
+</main>
+<script src="../lib/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const view=$('view');
+if(!window.THREE){view.insertAdjacentHTML('beforeend','<div class="err">The 3D view could not load. Please refresh.</div>');}
+else{
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xd9dfe3);scene.fog=new THREE.Fog(0xd9dfe3,45,110);
+const cam=new THREE.PerspectiveCamera(48,16/10,.1,300);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8d8170,.6));const sun=new THREE.DirectionalLight(0xfff0d8,.8);sun.position.set(-25,40,15);scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+const box=(w,h,d,m,x,y,z,p=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+const cyl=(r,h,m,x,y,z,p=scene,s=10)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,s),m);o.position.set(x,y,z);p.add(o);return o};
+// ground
+const gT=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#8c7d68';x.fillRect(0,0,256,256);for(let i=0;i<4000;i++){x.fillStyle=Math.random()<.5?'rgba(70,55,35,.12)':'rgba(255,255,255,.08)';x.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*3,2);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(12,12);return t})();
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(160,160),M(0xffffff,{map:gT}));gr.rotation.x=-Math.PI/2;scene.add(gr);
+// concrete frame building
+const CON=M(0xb9b6ae),STL=M(0x7d858c,{metalness:.5,roughness:.5}),YEL=M(0xf2b705,{roughness:.6}),ORG=M(0xf26b1d);
+for(let f=0;f<4;f++){box(16,.35,10,CON,-2,f*3.2+.2,-12);for(const x of[-9.6,-4.8,0,4.8,5.6])for(const z of[-16.6,-7.4])if(f<3)box(.45,3.2,.45,CON,x,f*3.2+1.8,z);}
+for(let i=0;i<6;i++){box(.06,9.6,.06,STL,8+i*.9,4.8,-7.2);}for(let k=0;k<4;k++)box(5.4,.06,.06,STL,10.2,1.6+k*2.6,-7.2);
+// crane
+cyl(.18,22,YEL,-14,11,-20,scene,6);box(18,.5,.5,YEL,-9,22,-20);box(5,.5,.5,YEL,-17,22,-20);box(1.6,1.2,1.4,M(0x444444),-14,21.2,-19.4);
+const hook=box(.06,8,.06,STL,-3,18,-20);box(.6,.5,.6,M(0x333),-3,14,-20);
+// props
+for(let i=0;i<8;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.22,.6,12),ORG);c.position.set(-6+i*2.2,.3,6.5);scene.add(c);box(.42,.03,.42,ORG,-6+i*2.2,.015,6.5);}
+for(let i=0;i<3;i++)box(2,.6,1.2,M(0x8a7a62),12,.3+i*.6,2-i*.1);
+box(4,1.2,2,M(0x6f7880),-11,.6,3);for(let i=0;i<5;i++)cyl(.12,3.4,M(0x8b5a2b),11+i*.3,.13,-2,scene,8).rotation.z=Math.PI/2;
+const sign=box(2.4,1.2,.08,M(0x1f5fbf),-8,1.8,7.6);cyl(.05,1.8,STL,-8.9,.9,7.6);cyl(.05,1.8,STL,-7.1,.9,7.6);
+// workers
+function worker(o){const g=new THREE.Group();scene.add(g);
+  const skin=M(o.skin),vest=M(o.vest,{emissive:o.vest,emissiveIntensity:.08}),pants=M(o.pants);
+  const legs=[-1,1].map(k=>{const l=new THREE.Group();l.position.set(k*.11,.9,0);g.add(l);box(.14,.88,.16,pants,0,-.44,0,l);box(.16,.1,.28,M(0x3a2a1c),0,-.88,.05,l);return l;});
+  const tor=new THREE.Group();tor.position.y=.9;g.add(tor);box(.48,.64,.28,M(o.shirt),0,.32,0,tor);box(.5,.5,.3,vest,0,.34,0,tor);
+  box(.5,.05,.31,M(0xdddddd,{emissive:0xffffff,emissiveIntensity:.2}),0,.3,0,tor);
+  const arms=[-1,1].map(k=>{const a=new THREE.Group();a.position.set(k*.31,.6,0);tor.add(a);box(.12,.6,.14,M(o.shirt),0,-.3,0,a);box(.1,.1,.1,skin,0,-.63,0,a);return a;});
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,14,10),skin);hd.position.y=.82;tor.add(hd);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.155,14,10,0,Math.PI*2,0,Math.PI*.5),M(0x1d1712));hair.position.y=.84;tor.add(hair);
+  const hat=new THREE.Group();hat.position.y=.86;tor.add(hat);const hm=M(o.hat,{roughness:.4});
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(.19,16,10,0,Math.PI*2,0,Math.PI*.5),hm);hat.add(dome);
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.02,16),hm);brim.position.set(0,.005,.03);hat.add(brim);
+  hat.visible=o.helmet;
+  return{g,legs,arms,hat,helmet:o.helmet,wp:null,speed:.9+Math.random()*.5,wait:0,alerted:false,noSince:null,id:o.id,fix:0};}
+const cols=[[0xf2b705,0xf26b1d],[0xffffff,0xc8e000],[0xf2b705,0xf26b1d],[0xff8a00,0xc8e000],[0xffffff,0xf26b1d],[0xf2b705,0xc8e000]];
+const W=cols.map((c,i)=>worker({id:'W-'+String(i+1).padStart(2,'0'),hat:c[0],vest:c[1],shirt:[0x3d5a80,0x6b4f3a,0x4a4a4a,0x2f6f4f,0x5b5b7a,0x7a4a3a][i],pants:[0x2b3a55,0x3b3b3b,0x4a4036][i%3],skin:[0xc99a7a,0xa87a5a,0xb98a6a][i%3],helmet:i!==2&&i!==4}));
+const zone={x0:-10,x1:12,z0:-5,z1:7};
+const pick=()=>new THREE.Vector3(zone.x0+Math.random()*(zone.x1-zone.x0),0,zone.z0+Math.random()*(zone.z1-zone.z0));
+W.forEach(w=>{w.g.position.copy(pick());w.wp=pick();});
+// camera: mounted high on the building corner
+cam.position.set(11.5,8,10.5);cam.lookAt(0,0,0);
+function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.fov=r.width<600?62:48;cam.updateProjectionMatrix();
+  const ov=$('ov'),d=Math.min(2,devicePixelRatio||1);ov.width=Math.round(r.width*d);ov.height=Math.round(r.height*d);}
+new ResizeObserver(resize).observe(view);resize();
+// ---------- detection + alerts
+let nextBad=0,alerts=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,showBoxes=true,t=0;
+const now=()=>new Date().toLocaleTimeString('en-GB',{hour12:false});
+function log(msg,bad){const li=document.createElement('li');const i=document.createElement('i');i.style.background=bad?'#ef3b2d':'#22b35e';const s=document.createElement('span');s.textContent=msg;const tm=document.createElement('time');tm.textContent=now();li.append(i,s,tm);$('log').prepend(li);while($('log').children.length>9)$('log').lastChild.remove();}
+log('Camera online · model loaded',false);
+function step(dt){
+  t+=dt;
+  W.forEach(w=>{
+    const p=w.g.position;
+    if(w.wait>0){w.wait-=dt;w.legs.forEach(l=>l.rotation.x*=.8);w.arms.forEach(a=>a.rotation.x*=.8);}
+    else{const d=new THREE.Vector3().subVectors(w.wp,p);d.y=0;const L=d.length();
+      if(L<.2){w.wp=pick();w.wait=Math.random()*2.5;}
+      else{d.normalize();p.addScaledVector(d,Math.min(L,w.speed*dt));w.g.rotation.y=Math.atan2(d.x,d.z);const ph=t*7*w.speed;
+        w.legs[0].rotation.x=Math.sin(ph)*.5;w.legs[1].rotation.x=-Math.sin(ph)*.5;w.arms[0].rotation.x=-Math.sin(ph)*.4;w.arms[1].rotation.x=Math.sin(ph)*.4;}}
+    // no-helmet bookkeeping: alert after 2 s in view, worker fixes it ~6 s after the alert
+    if(!w.helmet){if(w.noSince===null)w.noSince=t;
+      if(!w.alerted&&t-w.noSince>2){w.alerted=true;alerts++;log(`${w.id} without helmet · snapshot sent to supervisor`,true);flash();w.fix=t+5+Math.random()*3;}
+      if(w.alerted&&t>w.fix){w.helmet=true;w.hat.visible=true;w.wait=1.2;log(`${w.id} now wearing a helmet`,false);}}
+    else{w.noSince=null;w.alerted=false;}
+  });
+  hook.position.y=18+Math.sin(t*.3)*2;
+  if(W.every(w=>w.helmet)){if(!nextBad)nextBad=t+10+Math.random()*6;if(t>nextBad){nextBad=0;$('more').click();}}else nextBad=0;
+}
+let flT=0;function flash(){$('flash').classList.add('on');clearTimeout(flT);flT=setTimeout(()=>$('flash').classList.remove('on'),900);}
+const v=new THREE.Vector3();
+function drawBoxes(){const ov=$('ov'),x=ov.getContext('2d'),d=ov.width/view.clientWidth,Wd=view.clientWidth,Hd=view.clientHeight;
+  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,Wd,Hd);if(!showBoxes)return;
+  const fs=Wd<600?10:12;x.font=`500 ${fs}px "JetBrains Mono",monospace`;x.textBaseline='middle';
+  W.forEach(w=>{const p=w.g.position;
+    v.set(p.x,1.95,p.z).project(cam);const top=(1-v.y)/2*Hd,cx=(v.x+1)/2*Wd;v.set(p.x,0,p.z).project(cam);const bot=(1-v.y)/2*Hd;
+    const h=bot-top,wd=h*.5;if(v.z>1||h<6)return;
+    const ok=w.helmet,c=ok?'#22d36b':'#ff3b2d';const conf=ok?(.9+((w.id.charCodeAt(3)*7)%9)/100):(.82+((w.id.charCodeAt(3)*5)%12)/100);
+    x.strokeStyle=c;x.lineWidth=2;x.strokeRect(cx-wd/2,top,wd,h);
+    // head box
+    const hh=h*.17;x.lineWidth=1.5;x.strokeRect(cx-hh/2,top,hh,hh);
+    const label=`${ok?'helmet':'no helmet'} ${conf.toFixed(2)}`,tw=x.measureText(label).width+8,th=fs+6;
+    x.fillStyle=c;x.fillRect(cx-wd/2,top-th,tw,th);x.fillStyle=ok?'#06210f':'#fff';x.fillText(label,cx-wd/2+4,top-th/2+1);});}
+function ui(){const bad=W.filter(w=>!w.helmet);$('nW').textContent=W.length;$('nB').textContent=bad.length;$('nA').textContent=alerts;
+  const al=$('al');if(bad.length){al.className='alert bad';al.innerHTML=`<b>${bad.length} worker${bad.length>1?'s':''} without helmet</b><span>${bad.map(w=>w.id).join(', ')} · supervisor notified</span>`;}
+  else{al.className='alert';al.innerHTML='<b>All workers protected</b><span>Zone B is compliant</span>';}
+  $('clock').textContent=new Date().toLocaleDateString('en-GB')+' '+now();}
+let last=performance.now(),acc=0;
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(playing)step(dt);renderer.render(scene,cam);drawBoxes();acc+=dt;if(acc>.25){acc=0;ui();}requestAnimationFrame(loop);}
+requestAnimationFrame(loop);ui();
+const pb=$('play');const sync=()=>{pb.textContent=playing?'Pause':'Play';pb.setAttribute('aria-pressed',String(!playing));};sync();
+pb.addEventListener('click',()=>{playing=!playing;sync();});
+$('boxes').addEventListener('click',e=>{showBoxes=!showBoxes;e.currentTarget.setAttribute('aria-pressed',String(showBoxes));});
+$('more').addEventListener('click',()=>{const ok=W.filter(w=>w.helmet);if(!ok.length)return;const w=ok[Math.floor(Math.random()*ok.length)];w.helmet=false;w.hat.visible=false;w.noSince=null;w.alerted=false;});
+}
+}
+</script>
+</body>
+</html>

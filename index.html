@@ -1,400 +1,490 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Imen Hamdi Portfolio</title>
-<meta name="description" content="Portfolio d'Imen Hamdi, étudiante ingénieure en IoT et systèmes embarqués à Sousse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imen Hamdi · Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: one dark world, charcoal panels on near-black, a single crimson accent that fills on hover. Single theme by choice. */
-:root{
-  color-scheme:dark;
-  --bg:#17181C; --panel:#202127; --panel-2:#272930; --ink:#F4F4F6; --body:#C5C7CF; --muted:#9A9DA8;
-  --line:#34363F; --accent:#D81B54; --accent-hover:#B8164A; --accent-text:#FF6A94;
-  --sans:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+/* VOICE: a quiet, confident solo exhibition; museum-plaque precision
+   IDEA: the portfolio is a gallery you walk through; each project is a real object on a lit pedestal
+   PICTURE: a photoreal 3D hall (warm white walls, polished concrete, spotlights) that the camera walks as you scroll
+   COLOUR and TYPE: gallery white and concrete, ink black text, one cobalt accent for actions; Schibsted Grotesk + Inter
+   LAYOUT: fixed 3D scene behind; one plaque card per stop, opposite the exhibit; slim top bar with section links */
+:root{--ink:#16181b;--mut:#5d6168;--paper:#ffffff;--line:#e4e1db;--acc:#2747c9}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#eeebe5;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.load{position:fixed;inset:0;z-index:30;background:#eeebe5;display:grid;place-items:center;transition:opacity .9s}
+.load.off{opacity:0;pointer-events:none}
+.load div{text-align:center}.load b{display:block;font:700 22px "Schibsted Grotesk",sans-serif}
+.load span{font-size:14px;color:var(--mut)}
+.load i{display:block;width:160px;height:2px;background:var(--line);margin:14px auto 0;overflow:hidden}
+.load i em{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+header.away{opacity:0;transform:translateY(-100%);pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:20px;padding:16px clamp(16px,4vw,40px);transition:opacity .35s,transform .35s}
+header .nm{font:700 17px "Schibsted Grotesk",sans-serif;margin-right:auto;color:var(--ink);text-decoration:none}
+header nav{display:flex;gap:20px;font-size:14px}
+header nav a{color:var(--ink);text-decoration:none;opacity:.7}
+header nav a:hover,header nav a.on{opacity:1}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:500 15px Inter,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+main{position:relative;z-index:2}
+section{position:relative;min-height:100vh;display:flex;align-items:center;padding:96px clamp(16px,5vw,72px);pointer-events:none}
+section.r{justify-content:flex-end}
+.card{pointer-events:auto;width:min(420px,100%);background:#fffffff2;backdrop-filter:blur(10px);border-radius:18px;padding:28px 30px;box-shadow:0 30px 60px -30px #0004;opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.card.in{opacity:1;transform:none}
+.num{font-size:13px;color:var(--mut);margin:0 0 10px}
+.card h2{font:700 clamp(26px,3vw,36px)/1.08 "Schibsted Grotesk",sans-serif;margin:0 0 12px;text-wrap:balance}
+.card p{margin:0 0 12px;color:#33363b}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:14px 0 18px}
+.tags li{font-size:13px;padding:3px 10px;border-radius:999px;background:#f1efea;color:#3b3e43}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.hero .card{width:min(560px,100%);background:transparent;box-shadow:none;backdrop-filter:none;padding:0}
+.hero h1{font:700 clamp(48px,8vw,96px)/.95 "Schibsted Grotesk",sans-serif;margin:0 0 18px;letter-spacing:-.02em}
+.hero p.lead{font-size:clamp(18px,2vw,21px);color:#2b2e33;max-width:30ch;margin:0 0 24px}
+.cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:13px;color:var(--mut);white-space:nowrap}
+.list{list-style:none;padding:0;margin:4px 0 10px}
+.list li{padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list b{display:block;font-weight:500}
+.list span{display:block;font-size:14px;color:var(--mut)}
+.me{display:flex;align-items:center;gap:12px;margin:0 0 16px}.me img{width:56px;height:56px;border-radius:50%;object-fit:cover}.me b{display:block;font-weight:500;line-height:1.2}.me span{font-size:13px;color:var(--mut)}
+.heroimg{display:none;width:72px;height:72px;border-radius:50%;object-fit:cover;margin-bottom:16px;box-shadow:0 8px 20px -10px #0006}
+.mail{font-size:15px;color:var(--mut);margin-top:12px;user-select:all}
+.lang{display:flex;gap:2px;border:1px solid var(--ink);border-radius:999px;padding:3px}
+.lang button{min-width:40px;min-height:36px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lang button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.prog{position:fixed;right:clamp(12px,2vw,28px);top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:10px}
+.prog a{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);opacity:.5;display:block}
+.prog a.on{background:var(--ink);opacity:1}
+.demo{position:fixed;inset:0;z-index:40;background:#000c;display:flex;padding:3vh 3vw}
+.demo[hidden]{display:none}
+.dwin{flex:1;background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.dbar{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 20px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line);font:500 15px Inter,sans-serif}
+.dbar #dname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbar .btn{flex:none;margin-left:auto;min-height:40px;padding:0 16px}
+.dbar .short{display:none}
+.dwin iframe{flex:1;border:0;width:100%}
+.fallback #c{display:none}.fallback body{background:linear-gradient(#f4f2ee,#e6e2da)}
+@media(max-width:760px){
+  header nav{display:none}
+  .heroimg{display:block}
+  section,section.r{align-items:flex-end;justify-content:center;padding:80px 12px 18px}
+  .hero{align-items:flex-start!important;padding-top:96px}
+  .hero h1{font-size:clamp(44px,13vw,64px);margin-bottom:12px}.hero p.lead{font-size:17px;margin-bottom:18px}.heroimg{width:64px;height:64px;margin-bottom:12px}
+  section{scroll-margin-top:0}
+  .card{padding:18px 18px;border-radius:16px;font-size:15px}.card p{margin-bottom:8px}.card p+p{display:none}.tags{margin:10px 0 12px}
+  .prog{display:none}
+  .demo{padding:0}.dwin{border-radius:0}
+  .dbar{padding:8px 10px 8px 14px;font-size:14px}.dbar .full{display:none}.dbar .short{display:inline}
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65}
-h1,h2,h3,p,ul,ol,dl,dd{margin:0}
-ul,ol{padding:0;list-style:none}
-h1,h2{text-wrap:balance}
-a{color:var(--accent-text)}
-a:hover{color:#FFFFFF}
-a:focus-visible,button:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px;border-radius:4px}
-.wrap{max-width:1100px;margin:0 auto;padding-inline:24px}
-.kicker{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text)}
-.pink{color:var(--accent-text)}
-
-/* Header */
-.top{position:sticky;top:0;z-index:5;background:rgba(23,24,28,.94);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding-block:8px}
-.brand{font-weight:700;font-size:20px;color:var(--ink);text-decoration:none;padding:8px 0}
-.brand span{color:var(--accent-text)}
-.top nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px}
-.top nav a{color:var(--body);text-decoration:none;font-size:15px;font-weight:500;padding:10px 0}
-.top nav a:hover{color:var(--accent-text)}
-.top nav a.cta{background:#FFFFFF;color:#17181C;padding:8px 18px;border-radius:6px;font-weight:600}
-.top nav a.cta:hover{background:var(--accent);color:#FFFFFF}
-
-/* Hero */
-.hero{display:flex;flex-wrap:wrap;align-items:center;gap:40px 48px;padding-block:84px 76px}
-.hero-main{flex:999 1 400px;min-width:0;display:flex;flex-direction:column;gap:18px}
-.hero h1{font-size:clamp(34px,5.6vw,56px);line-height:1.18;font-weight:700;letter-spacing:-.01em}
-.typed{display:block;min-height:1.2em}
-.typed::after{content:"";display:inline-block;width:3px;height:.95em;margin-left:4px;background:var(--ink);vertical-align:-.1em;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.lead{max-width:54ch;color:var(--body);font-size:17px}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:6px;font:600 16px var(--sans);text-decoration:none;cursor:pointer;border:1px solid #FFFFFF;background:#FFFFFF;color:#17181C}
-.btn:hover{background:transparent;color:#FFFFFF}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
-.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:#FFFFFF}
-.socials{display:flex;gap:12px;margin-top:10px}
-.socials a{width:44px;height:44px;border-radius:50%;background:#FFFFFF;color:#17181C;display:grid;place-items:center;transition:background .2s,color .2s,transform .2s}
-.socials a:hover{background:var(--accent);color:#FFFFFF;transform:translateY(-3px)}
-.portrait{flex:1 1 220px;display:flex;justify-content:center}
-.portrait div{width:min(320px,100%,72vw);aspect-ratio:1;border-radius:50%;background:var(--accent);overflow:hidden;box-shadow:0 0 0 10px rgba(216,27,84,.14)}
-.portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center bottom}
-
-/* Sections */
-.section{padding-block:76px}
-.section.alt{background:var(--panel)}
-.head{text-align:center;display:flex;flex-direction:column;gap:6px;margin-bottom:44px}
-.head h2{font-size:clamp(28px,4vw,38px);line-height:1.2;font-weight:700}
-
-/* What I do */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.do{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:32px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;transition:background .25s,transform .25s,border-color .25s}
-.do svg{color:var(--accent-text);transition:color .25s}
-.do h3{font-size:18px;font-weight:600}
-.do p{font-size:15px;color:var(--body);transition:color .25s}
-.do:hover{background:var(--accent);border-color:var(--accent);transform:translateY(-4px)}
-.do:hover svg,.do:hover p{color:#FFFFFF}
-
-/* Skills */
-.skills{display:flex;flex-wrap:wrap;gap:48px 64px}
-.skill-groups{flex:999 1 460px;min-width:0;display:flex;flex-direction:column;gap:26px}
-.skill-groups h3,.langs h3{font-size:16px;font-weight:600;margin-bottom:12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips li{font-family:var(--mono);font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
-.langs{flex:1 1 300px;min-width:0}
-.bar{margin-bottom:20px}
-.bar .row{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:8px}
-.bar .row span:last-child{font-family:var(--mono);font-size:13px;color:var(--muted)}
-.track{height:6px;border-radius:3px;background:#E9E9EE;overflow:hidden}
-.track i{display:block;height:100%;border-radius:3px;background:var(--accent)}
-.note{font-size:13px;color:var(--muted)}
-
-/* Projects */
-.project{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:28px;display:flex;flex-direction:column;gap:12px;transition:border-color .25s,transform .25s}
-.project:hover{border-color:var(--accent);transform:translateY(-4px)}
-.project .kind{font-family:var(--mono);font-size:13px;color:var(--accent-text)}
-.project h3{font-size:21px;line-height:1.3;font-weight:600}
-.project p{color:var(--body);font-size:15.5px}
-.project .chips{margin-top:auto;padding-top:10px}
-.project.feature{grid-column:1/-1}
-.project.feature h3{font-size:25px}
-.project.feature p{max-width:72ch}
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:6px;counter-reset:step}
-.flow li{counter-increment:step;border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;font-size:14.5px;color:var(--body)}
-.flow li::before{content:"0" counter(step);font-family:var(--mono);font-size:13px;color:var(--accent-text)}
-.flow strong{color:var(--ink);font-weight:600;font-size:15.5px}
-
-/* Timeline */
-.rows{max-width:860px;margin:0 auto}
-.rows>li{display:flex;flex-wrap:wrap;gap:4px 32px;padding:24px 0 24px 22px;border-left:2px solid var(--line);position:relative}
-.rows>li::before{content:"";position:absolute;left:-7px;top:32px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
-.rows .when{flex:0 0 190px;font-family:var(--mono);font-size:13.5px;color:var(--accent-text);padding-top:4px}
-.rows .what{flex:999 1 380px;min-width:0;display:flex;flex-direction:column;gap:3px}
-.rows h3{font-size:19px;font-weight:600;line-height:1.35}
-.rows .where{color:var(--muted);font-size:15px}
-.rows .desc{margin-top:6px;color:var(--body);font-size:15.5px}
-
-/* Contact */
-.contact{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
-.contact li{flex:1 1 240px;max-width:340px;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
-.contact svg{color:var(--accent-text)}
-.contact .k{font-family:var(--mono);font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
-.contact a,.contact .v{overflow-wrap:anywhere;font-size:15.5px}
-.copy{margin-top:6px;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px var(--sans);cursor:pointer}
-.copy:hover{border-color:var(--accent);background:var(--accent)}
-footer{background:#0F1013;text-align:center;padding:36px 24px;display:flex;flex-direction:column;gap:6px}
-footer strong{font-size:18px}
-footer p{font-size:13.5px;color:var(--muted)}
-
-@media (prefers-reduced-motion: reduce){
-  html{scroll-behavior:auto}
-  .typed::after{animation:none}
-  .do,.project,.socials a{transition:none}
-  .do:hover,.project:hover,.socials a:hover{transform:none}
-}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
 </style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body>
-
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="#accueil">Imen Hamdi<span>.</span></a>
-    <nav aria-label="Navigation principale">
-      <a href="#services">Ce que je fais</a>
-      <a href="#competences">Compétences</a>
-      <a href="#projets">Projets</a>
-      <a href="#parcours">Parcours</a>
-      <a class="cta" href="#contact">Me contacter</a>
-    </nav>
-  </div>
+<div class="load" id="load"><div><b>Imen Hamdi</b><span>Preparing the exhibition</span><i><em id="bar"></em></i></div></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<header>
+  <a class="nm" href="#intro">Imen Hamdi</a>
+  <nav id="nav"><a href="#drone">Work</a><a href="#background">Background</a><a href="#contact">Contact</a></nav>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="fr" aria-pressed="false">FR</button></div>
+  <a class="btn pri" href="mailto:imenhamdi.iot@gmail.com">Email me</a>
 </header>
-
+<div class="prog" id="prog" aria-hidden="true"></div>
 <main>
-  <section id="accueil" class="wrap hero">
-    <div class="hero-main">
-      <p class="kicker">Bienvenue sur mon portfolio</p>
-      <h1>Bonjour, je suis <span class="pink">Imen Hamdi</span><span class="typed" id="typed" aria-live="off">ingénieure IoT</span></h1>
-      <p class="lead">Étudiante ingénieure en IoT et systèmes embarqués à Sousse. Je relie capteurs, microcontrôleurs et protocoles sans fil à des applications web et mobiles et à des modèles d'intelligence artificielle.</p>
-      <div class="actions">
-        <a class="btn primary" href="#projets">Voir mes projets</a>
-        <a class="btn" href="#contact">Me contacter</a>
-      </div>
-      <div class="socials">
-        <a href="https://linkedin.com/in/imen-hamdi-iot" aria-label="LinkedIn">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-        </a>
-        <a href="mailto:imenhamdi.iot@gmail.com" aria-label="E-mail">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
-        </a>
-      </div>
+  <section class="hero" id="intro">
+    <div class="card in">
+      <img class="heroimg" src="me.jpg" alt="Portrait of Imen Hamdi" width="72" height="72">
+      <h1>Imen Hamdi</h1>
+      <p class="lead">IoT &amp; Robotics engineering student. I build connected systems that bring AI out into the field.</p>
+      <div class="acts"><a class="btn pri" href="#drone">Walk through my work</a><a class="btn" href="#contact">Get in touch</a></div>
     </div>
-    <div class="portrait"><div><img src="imen.webp" alt="Portrait d'Imen Hamdi" width="560" height="560"></div></div>
+    <span class="cue">Scroll to walk through the gallery</span>
   </section>
-
-  <section id="services" class="section alt" aria-labelledby="services-titre">
-    <div class="wrap">
-      <div class="head">
-        <p class="kicker">Mes domaines</p>
-        <h2 id="services-titre">Ce que je fais</h2>
-      </div>
-      <div class="grid">
-        <article class="do" style="background-color:var(--bg)">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
-          <h3>Systèmes embarqués</h3>
-          <p>Programmation de Raspberry Pi, Arduino et STM32 en C, C++ et Python.</p>
-        </article>
-        <article class="do" style="background-color:var(--bg)">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1"/></svg>
-          <h3>Connectivité IoT</h3>
-          <p>Communication entre objets avec MQTT, CoAP et Zigbee.</p>
-        </article>
-        <article class="do" style="background-color:var(--bg)">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg>
-          <h3>Acquisition de données</h3>
-          <p>Capteurs à ultrasons, infrarouges, caméra et GPS, mesures en temps réel.</p>
-        </article>
-        <article class="do" style="background-color:var(--bg)">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 18h4"/></svg>
-          <h3>Applications web et mobiles</h3>
-          <p>Tableaux de bord et applications avec Flutter, Angular et React.</p>
-        </article>
-        <article class="do" style="background-color:var(--bg)">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="m6.7 7.2 3.6 3.5M6.7 16.8l3.6-3.5M13.7 10.7l3.6-3.5M13.7 13.3l3.6 3.5"/></svg>
-          <h3>Intelligence artificielle</h3>
-          <p>Détection d'objets avec YOLO, classification d'images et modèles de prédiction en Python.</p>
-        </article>
-        <article class="do" style="background-color:var(--bg)">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>
-          <h3>Backend et données</h3>
-          <p>API avec FastAPI et Node.js, bases PostgreSQL, MySQL et Supabase.</p>
-        </article>
-      </div>
-    </div>
+  <section class="r" id="drone">
+    <div class="card"><p class="num">01 · PFA project</p><h2>AI drone for crop surveillance</h2>
+      <p>An intelligent agricultural surveillance system. A Raspberry Pi 4 on board runs a YOLO model on the camera feed to detect problems in the field.</p>
+      <p>Detections go through a FastAPI backend into Supabase and reach the farmer in a Flutter mobile app.</p>
+      <ul class="tags"><li>Raspberry Pi 4</li><li>YOLO</li><li>FastAPI</li><li>Supabase</li><li>Flutter</li></ul>
+      <div class="acts"><button class="btn acc" data-demo="drone" data-name="AI drone for crop surveillance">Step inside the demo</button></div></div>
   </section>
-
-  <section id="competences" class="section" aria-labelledby="competences-titre">
-    <div class="wrap">
-      <div class="head">
-        <p class="kicker">Outils et langages</p>
-        <h2 id="competences-titre">Compétences</h2>
-      </div>
-      <div class="skills">
-        <div class="skill-groups">
-          <div><h3>Embarqué et IoT</h3><ul class="chips"><li>C</li><li>C++</li><li>Raspberry Pi</li><li>Arduino</li><li>STM32</li><li>MQTT</li><li>CoAP</li><li>Zigbee</li></ul></div>
-          <div><h3>IA et données</h3><ul class="chips"><li>Python</li><li>YOLO</li><li>Classification d'images</li><li>Machine learning</li><li>Scikit-learn</li><li>Feature engineering</li></ul></div>
-          <div><h3>Backend et bases</h3><ul class="chips"><li>FastAPI</li><li>Node.js</li><li>Java</li><li>API REST</li><li>PostgreSQL</li><li>MySQL</li><li>Supabase</li></ul></div>
-          <div><h3>Web et mobile</h3><ul class="chips"><li>Flutter</li><li>Dart</li><li>Angular</li><li>React</li><li>Symfony</li><li>HTML/CSS</li></ul></div>
-          <div><h3>Outils</h3><ul class="chips"><li>Git</li><li>VS Code</li><li>Kaggle</li><li>Roboflow</li><li>Unity 3D</li></ul></div>
-        </div>
-        <div class="langs">
-          <h3>Langues</h3>
-          <div class="bar"><div class="row"><span>Arabe</span><span>Natif</span></div><div class="track"><i style="width:100%"></i></div></div>
-          <div class="bar"><div class="row"><span>Français</span><span>C1</span></div><div class="track"><i style="width:83%"></i></div></div>
-          <div class="bar"><div class="row"><span>Anglais</span><span>B2</span></div><div class="track"><i style="width:67%"></i></div></div>
-          <div class="bar"><div class="row"><span>Allemand</span><span>A2</span></div><div class="track"><i style="width:33%"></i></div></div>
-          <p class="note">Niveaux selon l'échelle européenne, de A1 à C2.</p>
-        </div>
-      </div>
-    </div>
+  <section id="rul">
+    <div class="card"><p class="num">02 · Industrial project</p><h2>Predicting when a machine will fail</h2>
+      <p>Machines rarely fail without warning. This project estimates the remaining useful life of industrial equipment from its sensor data, so maintenance is planned before a breakdown instead of after it.</p>
+      <ul class="tags"><li>Predictive maintenance</li><li>Time series</li><li>Machine learning</li><li>Industrial IoT</li></ul>
+      <div class="acts"><button class="btn acc" data-demo="factory-rul" data-name="Remaining useful life prediction">Step inside the demo</button></div></div>
   </section>
-
-  <section id="projets" class="section alt" aria-labelledby="projets-titre">
-    <div class="wrap">
-      <div class="head">
-        <p class="kicker">Mes réalisations</p>
-        <h2 id="projets-titre">Projets</h2>
-      </div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-        <article class="project feature" style="background-color:var(--bg)">
-          <span class="kind">IoT · IA · Projet de fin d'année (PFA)</span>
-          <h3>Système intelligent de surveillance agricole par drone</h3>
-          <p>Conception et réalisation d'un système complet, du matériel embarqué à l'application mobile. Un Raspberry Pi 4 monté sur un drone photographie les cultures et relève leur position GPS. Un modèle YOLO analyse chaque image pour détecter les maladies, et l'agriculteur consulte le résultat sur son téléphone, localisé sur une carte.</p>
-          <ol class="flow">
-            <li><strong>Capturer</strong>Raspberry Pi 4, caméra 1080p et module GPS NEO-6M</li>
-            <li><strong>Analyser</strong>Envoi à une API FastAPI, détection par YOLO avec score de confiance</li>
-            <li><strong>Enregistrer</strong>Image, maladie, confiance et coordonnées stockées dans Supabase</li>
-            <li><strong>Consulter</strong>Application Flutter avec historique et position sur la carte</li>
-          </ol>
-          <ul class="chips"><li>Raspberry Pi 4</li><li>YOLO</li><li>FastAPI</li><li>Flutter</li><li>Dart</li><li>Supabase</li><li>PostgreSQL</li></ul>
-        </article>
-        <article class="project feature" style="background-color:var(--bg)">
-          <span class="kind">IA · Agriculture connectée · Stage d'été chez AIOT Labs</span>
-          <h3>Détection des maladies des feuilles d'olivier</h3>
-          <p>Étude et développement d'un modèle de classification d'images pour suivre l'état des oliviers dans un système IoT agricole. Le modèle distingue trois classes : feuille saine, acarien Aculus olearius et œil de paon. Je l'ai fait évoluer sur plusieurs versions pour le rapprocher des photos prises au champ.</p>
-          <ul class="chips"><li>Python</li><li>Deep learning</li><li>Kaggle</li><li>Roboflow</li></ul>
-        </article>
-        <article class="project" style="background-color:var(--bg)">
-          <span class="kind">IoT · Embarqué</span>
-          <h3>Dos d'âne intelligent</h3>
-          <p>Système embarqué de détection de véhicules sur maquette fonctionnelle, avec capteurs à ultrasons et infrarouges. Les mesures remontent en temps réel vers un tableau de bord Angular par une API Node.js.</p>
-          <ul class="chips"><li>Arduino</li><li>Angular</li><li>Node.js</li></ul>
-        </article>
-        <article class="project" style="background-color:var(--bg)">
-          <span class="kind">IoT · Supervision</span>
-          <h3>Surveillance de maison intelligente</h3>
-          <p>Plateforme de suivi en temps réel de 4 appareils connectés : collecte, stockage et affichage des paramètres du domicile, avec une mesure toutes les 5 à 10 secondes.</p>
-          <ul class="chips"><li>Java</li><li>MySQL</li><li>Client-serveur</li></ul>
-        </article>
-        <article class="project" style="background-color:var(--bg)">
-          <span class="kind">Machine learning · Industrie</span>
-          <h3>Prédiction de durée de vie résiduelle (RUL)</h3>
-          <p>Modèle de régression linéaire qui estime la durée de vie utile restante de machines industrielles, pour la maintenance prédictive. Chaîne complète en Python : prétraitement, feature engineering, entraînement et évaluation.</p>
-          <ul class="chips"><li>Python</li><li>Scikit-learn</li><li>Feature engineering</li></ul>
-        </article>
-      </div>
-    </div>
+  <section class="r" id="olive">
+    <div class="card"><p class="num">03 · Internship at AIOT Labs</p><h2>Reading olive tree health from its leaves</h2>
+      <p>An image classifier for healthy leaves, Aculus olearius and olive peacock spot, trained in Kaggle notebooks on a merged, balanced dataset.</p>
+      <p>Field photos are split into leaf crops, each crop is classified and the results are averaged, with an honest "uncertain" answer when confidence is low.</p>
+      <ul class="tags"><li>Deep learning</li><li>Image classification</li><li>Dataset balancing</li><li>Kaggle</li></ul>
+      <div class="acts"><button class="btn acc" data-demo="olive-leaf" data-name="Olive leaf disease AI">Step inside the demo</button></div></div>
   </section>
-
-  <section id="parcours" class="section" aria-labelledby="parcours-titre">
-    <div class="wrap">
-      <div class="head">
-        <p class="kicker">Expérience et formation</p>
-        <h2 id="parcours-titre">Parcours</h2>
-      </div>
-      <ul class="rows">
-        <li>
-          <p class="when">Été 2026</p>
-          <div class="what">
-            <h3>Stage d'été en IA et IoT, AIOT Labs</h3>
-            <p class="where">Sousse, Tunisie</p>
-            <p class="desc">Étude et développement d'un modèle d'intelligence artificielle pour le suivi de l'état physiologique des oliviers dans un système IoT agricole.</p>
-          </div>
-        </li>
-        <li>
-          <p class="when">Févr. 2024 – août 2024</p>
-          <div class="what">
-            <h3>Commerciale internationale, Ozeol</h3>
-          </div>
-        </li>
-        <li>
-          <p class="when">Sept. 2022 – présent</p>
-          <div class="what">
-            <h3>Cycle ingénieur en mécatronique, robotique et IoT</h3>
-            <p class="where">EPI Digital School, École Polytechnique Internationale de Sousse</p>
-            <p class="desc">Spécialisation systèmes embarqués et IoT : C/C++, Arduino, STM32, MQTT et protocoles sans fil.</p>
-          </div>
-        </li>
-        <li>
-          <p class="when">2022 – 2023</p>
-          <div class="what">
-            <h3>Master of Science en imagerie médicale (non terminé)</h3>
-            <p class="where">Fachhochschule Wiener Neustadt, Autriche</p>
-          </div>
-        </li>
-        <li>
-          <p class="when">Sept. 2017 – juin 2020</p>
-          <div class="what">
-            <h3>Licence en sciences informatiques et multimédia</h3>
-            <p class="where">Institut Supérieur d'Informatique et de Multimédia de Sfax</p>
-          </div>
-        </li>
+  <section id="sanad">
+    <div class="card"><p class="num">04 · Innovation competition, Nov 2026</p><h2>Sanad 4.0, a belt that protects harvesters' backs</h2>
+      <p>Women harvesting olives spend hours bent over the nets. Sanad 4.0 is a wearable belt that measures back posture and vibrates before the strain builds up.</p>
+      <p>I wrote the specifications and pitched the concept in a competition.</p>
+      <ul class="tags"><li>Wearable IoT</li><li>Sensors</li><li>Ergonomics</li><li>Social impact</li></ul>
+      <div class="acts"><button class="btn acc" data-demo="sanad" data-name="Sanad 4.0">Step inside the demo</button></div></div>
+  </section>
+  <section class="r" id="bus">
+    <div class="card"><p class="num">05 · Smart city project</p><h2>A bus station you can talk to</h2>
+      <p>A connected bus station with a screen that passengers can speak to through an AI speech assistant, or use to book their rides. Passengers who aren't comfortable with technology can simply talk to it.</p>
+      <p>Every passenger also has a mobile app to check reservations, see when the bus is coming and get alerts about problems on the route.</p>
+      <ul class="tags"><li>ESP32</li><li>Arduino</li><li>AI speech assistant</li><li>Flutter</li></ul>
+      <div class="acts"><button class="btn acc" data-demo="bus-station" data-name="Connected bus station">Step inside the demo</button></div></div>
+  </section>
+  <section id="bump">
+    <div class="card"><p class="num">06 · Road safety project</p><h2>A speed bump that rises only for speeding drivers</h2>
+      <p>Sensors measure the speed of passing cars and scan their license plates. The car's dashboard shows normal information such as the weather, and alerts the driver when they exceed the limit.</p>
+      <p>If the driver exceeds it a second time in a row without slowing down, a smart speed bump rises from the road ahead, then lowers again.</p>
+      <ul class="tags"><li>Arduino</li><li>Speed sensors</li><li>Plate scanning</li><li>Actuators</li><li>Angular dashboard</li></ul>
+      <div class="acts"><button class="btn acc" data-demo="speed-bump" data-name="Smart speed bump">Step inside the demo</button></div></div>
+  </section>
+  <section class="r" id="helmet">
+    <div class="card"><p class="num">07 · Industrial safety project</p><h2>A smart camera that checks for hard hats</h2>
+      <p>A computer vision model that detects whether workers are wearing their safety helmets, tested on video footage.</p>
+      <p>It is designed to run on a smart camera inside a construction site or an industrial plant, and to alert the supervisor when someone is in the zone without a helmet.</p>
+      <ul class="tags"><li>Computer vision</li><li>Object detection</li><li>Smart camera</li><li>Workplace safety</li></ul>
+      <div class="acts"><button class="btn acc" data-demo="helmet" data-name="Helmet detection camera">Step inside the demo</button></div></div>
+  </section>
+  <section class="r" id="background">
+    <div class="card"><p class="num">08 · Background</p><h2>Education, experience and certificates</h2>
+      <ul class="list">
+        <li><b>EPI Digital School, Sousse</b><span>Engineering degree, IoT &amp; Robotic Programming · final year 2026–2027</span></li>
+        <li><b>AIOT Labs</b><span>Internship · AI for olive tree health · supervised by Mr. Adem Ben Slama</span></li>
+        <li><b>Ozeol</b><span>International commercial · February – August 2024</span></li>
+        <li><b>TOEIC Listening &amp; Reading</b><span>955 / 990 · December 2026</span></li>
       </ul>
-    </div>
+      <ul class="tags"><li>IoT</li><li>Embedded systems</li><li>Computer vision</li><li>LabVIEW</li><li>React / Next.js</li></ul></div>
   </section>
-
-  <section id="contact" class="section alt" aria-labelledby="contact-titre">
-    <div class="wrap">
-      <div class="head">
-        <p class="kicker">Un projet connecté ou un stage à proposer ?</p>
-        <h2 id="contact-titre">Me contacter</h2>
-      </div>
-      <ul class="contact">
-        <li>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
-          <span class="k">E-mail</span>
-          <a href="mailto:imenhamdi.iot@gmail.com">imenhamdi.iot@gmail.com</a>
-          <button class="copy" type="button" id="copy-mail">Copier l'adresse</button>
-        </li>
-        <li>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-          <span class="k">LinkedIn</span>
-          <a href="https://linkedin.com/in/imen-hamdi-iot">linkedin.com/in/imen-hamdi-iot</a>
-        </li>
-        <li>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
-          <span class="k">Lieu</span>
-          <span class="v">Hergla, Sousse, Tunisie</span>
-        </li>
-      </ul>
-    </div>
+  <section class="r" id="contact">
+    <div class="card"><div class="me"><img src="me.jpg" alt="Imen Hamdi" width="56" height="56"><div><b>Imen Hamdi</b><span>IoT &amp; Robotics engineering student</span></div></div><p class="num">09 · Contact</p><h2>Let's build what comes next</h2>
+      <p>I am looking for a final-year internship (PFE) in 2027, in IoT, embedded systems or applied AI.</p>
+      <div class="acts"><a class="btn acc" href="mailto:imenhamdi.iot@gmail.com">Email me</a><button class="btn" id="copy">Copy email</button></div>
+      <p class="mail">imenhamdi.iot@gmail.com</p></div>
   </section>
 </main>
-
-<footer>
-  <strong>Imen Hamdi<span class="pink">.</span></strong>
-  <p>Étudiante ingénieure IoT et systèmes embarqués · Portfolio 2026</p>
-</footer>
-
+<div class="demo" id="demo" hidden role="dialog" aria-modal="true" aria-labelledby="dname">
+  <div class="dwin"><div class="dbar"><span id="dname"></span><button class="btn" id="dclose" aria-label="Back to the gallery"><span class="full">Back to the gallery</span><span class="short">← Gallery</span></button></div><iframe id="dframe" title="Project demo"></iframe></div>
+</div>
 <script>
-(function () {
-  // Typing effect on the role line; the first role is already in the markup.
-  var el = document.getElementById('typed');
-  var roles = ['ingénieure IoT', 'développeuse embarqué', 'passionnée d’IA'];
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (el && !reduce) {
-    var r = 0, n = roles[0].length, deleting = true;
-    var tick = function () {
-      var word = roles[r];
-      n += deleting ? -1 : 1;
-      el.textContent = word.slice(0, n);
-      var wait = deleting ? 45 : 85;
-      if (!deleting && n === word.length) { deleting = true; wait = 1800; }
-      else if (deleting && n === 0) { deleting = false; r = (r + 1) % roles.length; wait = 350; }
-      setTimeout(tick, wait);
-    };
-    setTimeout(tick, 2200);
-  }
+{
+const $=id=>document.getElementById(id);
+// cards reveal + nav
+const secs=[...document.querySelectorAll('section')];
+$('prog').innerHTML=secs.map(s=>`<a href="#${s.id}" title="${s.id}"></a>`).join('');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelector('.card').classList.add('in');
+  const i=secs.indexOf(e.target);[...$('prog').children].forEach((a,j)=>a.classList.toggle('on',j===i));
+  [...$('nav').children].forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));}}),{threshold:.5});
+secs.forEach(s=>io.observe(s));
+// demos
+document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{$('dname').textContent=b.dataset.name;$('dframe').src=`demos/${b.dataset.demo}/index.html#embed`;$('demo').hidden=false;}));
+const closeDemo=()=>{$('demo').hidden=true;$('dframe').src='about:blank';};
+$('dclose').addEventListener('click',closeDemo);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('demo').hidden)closeDemo();});
+$('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('imenhamdi.iot@gmail.com');e.target.textContent=document.documentElement.lang==='fr'?'Copié':'Copied';}catch(_){e.target.textContent=document.documentElement.lang==='fr'?'Sélectionnez l’adresse ci-dessous':'Select the address below';}});
 
-  var btn = document.getElementById('copy-mail');
-  if (btn) {
-    btn.addEventListener('click', function () {
-      var done = function (msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = "Copier l'adresse"; }, 2000); };
-      try {
-        navigator.clipboard.writeText('imenhamdi.iot@gmail.com').then(function () { done('Adresse copiée'); }, function () { done('Copie impossible'); });
-      } catch (e) { done('Copie impossible'); }
-    });
-  }
-})();
+window.FR={
+"Work":"Projets","Background":"Parcours","Contact":"Contact","Email me":"M’écrire","Preparing the exhibition":"Préparation de l’exposition",
+"IoT &amp; Robotics engineering student. I build connected systems that bring AI out into the field.":"Étudiante ingénieure en IoT &amp; robotique. Je conçois des systèmes connectés qui amènent l’IA sur le terrain.",
+"Walk through my work":"Parcourir mes projets","Get in touch":"Me contacter","Scroll to walk through the gallery":"Faites défiler pour visiter la galerie",
+"Step inside the demo":"Entrer dans la démo",
+"01 · PFA project":"01 · Projet PFA","AI drone for crop surveillance":"Drone IA pour la surveillance des cultures",
+"An intelligent agricultural surveillance system. A Raspberry Pi 4 on board runs a YOLO model on the camera feed to detect problems in the field.":"Un système intelligent de surveillance agricole. Une Raspberry Pi 4 embarquée exécute un modèle YOLO sur le flux de la caméra pour détecter les problèmes dans le champ.",
+"Detections go through a FastAPI backend into Supabase and reach the farmer in a Flutter mobile app.":"Les détections passent par un backend FastAPI, sont stockées dans Supabase et arrivent chez l’agriculteur via une application mobile Flutter.",
+"02 · Industrial project":"02 · Projet industriel","Predicting when a machine will fail":"Prédire quand une machine va tomber en panne",
+"Machines rarely fail without warning. This project estimates the remaining useful life of industrial equipment from its sensor data, so maintenance is planned before a breakdown instead of after it.":"Les machines tombent rarement en panne sans prévenir. Ce projet estime la durée de vie résiduelle d’équipements industriels à partir de leurs données capteurs, pour planifier la maintenance avant la panne plutôt qu’après.",
+"Predictive maintenance":"Maintenance prédictive","Time series":"Séries temporelles","Machine learning":"Apprentissage automatique","Industrial IoT":"IoT industriel",
+"03 · Internship at AIOT Labs":"03 · Stage chez AIOT Labs","Reading olive tree health from its leaves":"Lire la santé de l’olivier dans ses feuilles",
+"An image classifier for healthy leaves, Aculus olearius and olive peacock spot, trained in Kaggle notebooks on a merged, balanced dataset.":"Un classifieur d’images qui distingue les feuilles saines, l’Aculus olearius et l’œil de paon, entraîné dans des notebooks Kaggle sur un jeu de données fusionné et équilibré.",
+"Field photos are split into leaf crops, each crop is classified and the results are averaged, with an honest \"uncertain\" answer when confidence is low.":"Les photos de terrain sont découpées en feuilles, chaque feuille est classée et les résultats sont moyennés, avec une réponse honnête « incertain » quand la confiance est faible.",
+"Image classification":"Classification d’images","Dataset balancing":"Équilibrage des données",
+"04 · Innovation competition, Nov 2026":"04 · Concours d’innovation, nov. 2026","Sanad 4.0, a belt that protects harvesters' backs":"Sanad 4.0, une ceinture qui protège le dos des cueilleuses",
+"Women harvesting olives spend hours bent over the nets. Sanad 4.0 is a wearable belt that measures back posture and vibrates before the strain builds up.":"Les femmes qui récoltent les olives passent des heures penchées sur les filets. Sanad 4.0 est une ceinture connectée qui mesure la posture du dos et vibre avant que la fatigue ne s’installe.",
+"I wrote the specifications and pitched the concept in a competition.":"J’ai rédigé le cahier des charges et présenté le concept lors d’un concours.",
+"Wearable IoT":"IoT portable","Sensors":"Capteurs","Ergonomics":"Ergonomie","Social impact":"Impact social",
+"05 · Smart city project":"05 · Projet ville intelligente","A bus station you can talk to":"Une station de bus à qui l’on peut parler",
+"A connected bus station with a screen that passengers can speak to through an AI speech assistant, or use to book their rides. Passengers who aren't comfortable with technology can simply talk to it.":"Une station de bus connectée dotée d’un écran auquel les voyageurs parlent grâce à un assistant vocal IA, ou qu’ils utilisent pour réserver leur trajet. Les personnes peu à l’aise avec la technologie peuvent simplement lui parler.",
+"Every passenger also has a mobile app to check reservations, see when the bus is coming and get alerts about problems on the route.":"Chaque voyageur dispose aussi d’une application mobile pour consulter ses réservations, savoir quand le bus arrive et être alerté des problèmes sur le trajet.",
+"AI speech assistant":"Assistant vocal IA",
+"06 · Road safety project":"06 · Projet sécurité routière","A speed bump that rises only for speeding drivers":"Un ralentisseur qui ne se lève que pour les conducteurs trop rapides",
+"Sensors measure the speed of passing cars and scan their license plates. The car's dashboard shows normal information such as the weather, and alerts the driver when they exceed the limit.":"Des capteurs mesurent la vitesse des voitures et lisent leur plaque d’immatriculation. Le tableau de bord affiche les informations habituelles, comme la météo, et alerte le conducteur lorsqu’il dépasse la limite.",
+"If the driver exceeds it a second time in a row without slowing down, a smart speed bump rises from the road ahead, then lowers again.":"S’il la dépasse une deuxième fois de suite sans ralentir, un ralentisseur intelligent sort de la chaussée devant lui, puis se rabaisse.",
+"Speed sensors":"Capteurs de vitesse","Plate scanning":"Lecture de plaques","Actuators":"Actionneurs","Angular dashboard":"Tableau de bord Angular",
+"07 · Industrial safety project":"07 · Projet sécurité industrielle","A smart camera that checks for hard hats":"Une caméra intelligente qui vérifie le port du casque",
+"A computer vision model that detects whether workers are wearing their safety helmets, tested on video footage.":"Un modèle de vision par ordinateur qui détecte si les ouvriers portent leur casque de sécurité, testé sur des vidéos.",
+"It is designed to run on a smart camera inside a construction site or an industrial plant, and to alert the supervisor when someone is in the zone without a helmet.":"Il est conçu pour fonctionner sur une caméra intelligente installée sur un chantier ou dans une usine, et pour alerter le superviseur lorsqu’une personne se trouve dans la zone sans casque.",
+"Computer vision":"Vision par ordinateur","Object detection":"Détection d’objets","Smart camera":"Caméra intelligente","Workplace safety":"Sécurité au travail",
+"08 · Background":"08 · Parcours","Education, experience and certificates":"Formation, expérience et certifications",
+"Engineering degree, IoT &amp; Robotic Programming · final year 2026–2027":"Diplôme d’ingénieur, IoT &amp; Robotic Programming · dernière année 2026–2027",
+"Internship · AI for olive tree health · supervised by Mr. Adem Ben Slama":"Stage · IA pour la santé de l’olivier · encadré par M. Adem Ben Slama",
+"International commercial · February – August 2024":"Commerciale internationale · février – août 2024","955 / 990 · December 2026":"955 / 990 · décembre 2026",
+"Embedded systems":"Systèmes embarqués",
+"IoT &amp; Robotics engineering student":"Étudiante ingénieure en IoT &amp; robotique","09 · Contact":"09 · Contact","Let's build what comes next":"Construisons la suite ensemble",
+"I am looking for a final-year internship (PFE) in 2027, in IoT, embedded systems or applied AI.":"Je recherche un stage de fin d’études (PFE) en 2027, en IoT, systèmes embarqués ou IA appliquée.",
+"Copy email":"Copier l’e-mail","Copied":"Copié","Select the address below":"Sélectionnez l’adresse ci-dessous",
+"Back to the gallery":"Retour à la galerie","← Gallery":"← Galerie",
+"Remaining useful life prediction":"Prédiction de la durée de vie résiduelle","Olive leaf disease AI":"IA des maladies de l’olivier","Connected bus station":"Station de bus connectée","Smart speed bump":"Ralentisseur intelligent","Helmet detection camera":"Caméra de détection du casque",
+"Portrait of Imen Hamdi":"Portrait d’Imen Hamdi",
+"RUL-02 · Motor-pump":"RUL-02 · Moto-pompe","Sensor data → remaining life":"Données capteurs → durée de vie","OLV-03 · Olive leaf AI":"OLV-03 · IA feuille d’olivier","Healthy · Aculus · Peacock spot":"Saine · Aculus · Œil de paon",
+"Posture-sensing ergonomic belt":"Ceinture ergonomique connectée","BUS-05 · Smart bus station":"BUS-05 · Station de bus","ESP32 · Arduino · AI speech · Flutter":"ESP32 · Arduino · IA vocale · Flutter",
+"SPD-06 · Smart speed bump":"SPD-06 · Ralentisseur","Arduino · sensors · Angular dashboard":"Arduino · capteurs · tableau de bord Angular","HLM-07 · Helmet detection":"HLM-07 · Détection du casque","Smart camera · computer vision":"Caméra intelligente · vision",
+"Engineering degree":"Diplôme d’ingénieur","Sousse · final year 2026–2027":"Sousse · dernière année 2026–2027","Internship":"Stage","AI for olive tree health":"IA pour la santé de l’olivier","Supervised by Mr. Adem Ben Slama":"Encadré par M. Adem Ben Slama",
+"December 2026":"Décembre 2026","International commercial":"Commerciale internationale","Client relations":"Relation client","February – August 2024":"Février – août 2024",
+"IoT & Robotics engineering student · Sousse":"Étudiante ingénieure IoT & robotique · Sousse","IoT & Robotics engineer · open to a PFE internship, 2027":"Ingénieure IoT & robotique · disponible pour un stage PFE en 2027"
+};
+function setLang(l){document.documentElement.lang=l;
+  document.querySelectorAll('header *,main *,.load *,.demo .dbar *').forEach(el=>{
+    if(el.children.length===0&&el.innerHTML.trim()){if(el.dataset.en===undefined)el.dataset.en=el.innerHTML.trim();el.innerHTML=l==='fr'&&FR[el.dataset.en]?FR[el.dataset.en]:el.dataset.en;}
+    for(const at of['data-name','alt','aria-label']){const v=el.getAttribute(at);if(v===null)continue;const k='en'+at.replace(/-./g,m=>m[1].toUpperCase()).replace(/^./,c=>c.toUpperCase());if(el.dataset[k]===undefined)el.dataset[k]=v;el.setAttribute(at,l==='fr'&&FR[el.dataset[k]]?FR[el.dataset[k]]:el.dataset[k]);}});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));
+  document.title=l==='fr'?'Imen Hamdi · Portfolio':'Imen Hamdi · Portfolio';
+  try{localStorage.setItem('lang',l)}catch(_){}
+  dispatchEvent(new Event('langchange'));}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
+let L0='en';try{L0=localStorage.getItem('lang')||((navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en')}catch(_){}
+setLang(L0);
+// safety: never leave the loader up
+setTimeout(()=>$('load').classList.add('off'),9000);
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from './lib/jsm/RoomEnvironment.js';
+import {RoundedBoxGeometry} from './lib/jsm/RoundedBoxGeometry.js';
+const $=id=>document.getElementById(id);
+const bar=$('bar');const prog=p=>bar.style.width=p+'%';
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});}
+catch(e){document.documentElement.classList.add('fallback');$('load').classList.add('off');throw e;}
+await Promise.race([Promise.all([document.fonts.load('700 40px "Schibsted Grotesk"'),document.fonts.load('400 20px Inter')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+const mobile=innerWidth<760;
+renderer.setPixelRatio(Math.min(mobile?1.5:2,devicePixelRatio||1));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeeebe5);scene.fog=new THREE.Fog(0xeeebe5,22,62);
+const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),.04).texture;
+const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.05,120);
+prog(20);
+// ---------- materials
+const std=(c,r=.6,m=0,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m,envMapIntensity:.7},o));
+const phys=(o)=>new THREE.MeshPhysicalMaterial(Object.assign({envMapIntensity:.9},o));
+const WALL=std(0xf1eee8,.95),CEIL=std(0xf6f4f0,1);
+const PED=phys({color:0xf7f6f3,roughness:.45,clearcoat:.25,clearcoatRoughness:.4});
+const CARBON=phys({color:0x1b1d20,roughness:.42,clearcoat:.7,clearcoatRoughness:.25});
+const METAL=std(0xc9ccd1,.28,1),DMETAL=std(0x5c6168,.35,1),BRASS=std(0xc9a15a,.3,1);
+const PCB=std(0x1d5c36,.5,.05),CHIP=std(0x111214,.4,.2);
+const PAINT=phys({color:0x24476e,roughness:.38,metalness:.35,clearcoat:.6});
+const GLASS=phys({color:0xffffff,transmission:1,roughness:.04,thickness:.05,ior:1.5,envMapIntensity:1});
+const LEAF=std(0x6a7d4a,.65,0,{side:THREE.DoubleSide}),LEAF2=std(0x93a083,.6,0,{side:THREE.DoubleSide}),BARK=std(0x6b5a45,.85);
+const FABRIC=std(0x2b2e33,.92),BUST=phys({color:0xe6e1d8,roughness:.55,clearcoat:.1}),WHITEPL=phys({color:0xf4f4f2,roughness:.3,clearcoat:.6});
+const FRAME=std(0x1c1c1e,.5,.3);
+// ---------- helpers
+const add=(g,m,p,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
+const rbox=(w,h,d,r,m,p,x,y,z)=>add(new RoundedBoxGeometry(w,h,d,4,r),m,p,x,y,z);
+const cyl=(rt,rb,h,m,p,x,y,z,seg=32)=>add(new THREE.CylinderGeometry(rt,rb,h,seg),m,p,x,y,z);
+const T=s=>(document.documentElement.lang==='fr'&&window.FR&&window.FR[s])||s;const TEX=[];
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;TEX.push({c,draw,t});return t}
+addEventListener('langchange',()=>TEX.forEach(({c,draw,t})=>{const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);draw(x,c.width,c.height);t.needsUpdate=true;}));
+const F1='700 {s}px "Schibsted Grotesk", sans-serif',F2='400 {s}px Inter, sans-serif';
+const f=(t,s)=>t.replace('{s}',s);
+// ---------- hall
+const L=98,W=12,H=6;
+const floorTex=tex(512,512,(x,w,h)=>{x.fillStyle='#bdb7ad';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=Math.random();x.fillStyle=v<.5?'rgba(80,72,60,.05)':'rgba(255,255,255,.06)';x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2);}
+  x.strokeStyle='rgba(60,55,48,.12)';x.lineWidth=2;x.strokeRect(0,0,w,h);});
+floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(W/4,L/4);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,L),std(0xffffff,.42,0,{map:floorTex,envMapIntensity:.5}));floor.rotation.x=-Math.PI/2;floor.position.z=-L/2+6;floor.receiveShadow=true;scene.add(floor);
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W,L),CEIL);ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,-L/2+6);scene.add(ceil);
+for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(L,H),WALL);w.rotation.y=-s*Math.PI/2;w.position.set(s*W/2,H/2,-L/2+6);w.receiveShadow=true;scene.add(w);
+  const sk=new THREE.Mesh(new THREE.BoxGeometry(.04,.12,L),std(0xe2ded6,.8));sk.position.set(s*(W/2-.02),.06,-L/2+6);scene.add(sk);}
+const back=new THREE.Mesh(new THREE.PlaneGeometry(W,H),WALL);back.position.set(0,H/2,-L+6);back.receiveShadow=true;scene.add(back);
+const glow=new THREE.MeshBasicMaterial({color:0xfffdf6});
+for(let z=2;z>-L+6;z-=5){const s=new THREE.Mesh(new THREE.BoxGeometry(.18,.03,3.6),glow);s.position.set(0,H-.02,z);scene.add(s);}
+scene.add(new THREE.HemisphereLight(0xffffff,0xd8d2c6,.55));
+const amb=new THREE.DirectionalLight(0xfff6ea,.35);amb.position.set(3,10,4);scene.add(amb);
+// spot + pedestal per exhibit
+const shadowRes=mobile?512:1024;
+function station(x,z,ped=[1.3,1,1.3]){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const p=rbox(ped[0],ped[1],ped[2],.03,PED,g,0,ped[1]/2,0);
+  const sp=new THREE.SpotLight(0xfff3e0,mobile?55:70,0,.42,.65,2);sp.position.set(x+(x<0?1.2:-1.2),H-.2,z+1);sp.target.position.set(x,ped[1],z);sp.castShadow=true;sp.shadow.mapSize.set(shadowRes,shadowRes);sp.shadow.bias=-.0004;sp.shadow.radius=4;scene.add(sp,sp.target);
+  return{g,top:ped[1]}}
+function plaque(st,text,sub,side){const t=tex(600,180,(x,w,h)=>{x.fillStyle='#fbfaf7';x.fillRect(0,0,w,h);x.fillStyle='#16181b';x.font=f(F1,40);x.fillText(T(text),30,74);x.fillStyle='#6a6e75';x.font=f(F2,28);x.fillText(T(sub),30,124);});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(.5,.15),std(0xffffff,.6,0,{map:t}));const pd=st.g.children[0].geometry.parameters;
+  m.position.set(side*(pd.width/2+.003),st.top*.72,0);m.rotation.y=side*Math.PI/2;st.g.add(m);}
+prog(35);
+// ---------- 01 drone (left)
+const S1=station(-3,-8);plaque(S1,'DRN-01 · Drone','Raspberry Pi 4 · YOLO',1);
+const drone=new THREE.Group();drone.position.set(0,1.5,0);drone.rotation.y=.5;S1.g.add(drone);
+rbox(.34,.09,.5,.03,CARBON,drone,0,0,0);rbox(.2,.016,.28,.004,PCB,drone,0,.053,-.02);
+rbox(.05,.01,.05,.003,CHIP,drone,-.04,.066,.0);rbox(.03,.008,.03,.002,CHIP,drone,.05,.064,-.06);
+for(let i=0;i<10;i++)add(new THREE.BoxGeometry(.006,.014,.006),BRASS,drone,-.08+i*.017,.068,-.14);
+const props=[];
+for(const[sx,sz]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const a=add(new THREE.CylinderGeometry(.013,.016,.46,12),CARBON,drone,sx*.16,.01,sz*.16);a.rotation.set(0,Math.atan2(-sz,sx),Math.PI/2);
+  const mx=sx*.32,mz=sz*.32;cyl(.035,.035,.05,DMETAL,drone,mx,.035,mz);cyl(.012,.012,.03,METAL,drone,mx,.07,mz,12);
+  const pr=new THREE.Group();pr.position.set(mx,.085,mz);drone.add(pr);add(new RoundedBoxGeometry(.36,.006,.034,2,.003),CARBON,pr);props.push(pr);
+  add(new THREE.SphereGeometry(.008,10,8),std(sz>0?0xff3b30:0x30d158,.3,0,{emissive:sz>0?0xff3b30:0x30d158,emissiveIntensity:2}),drone,mx,.01,mz+sz*.04);
+  const leg=cyl(.006,.006,.16,DMETAL,drone,sx*.12,-.11,sz*.18,8);}
+add(new THREE.SphereGeometry(.045,24,16),phys({color:0x0d0f12,roughness:.15,clearcoat:1}),drone,0,-.07,.2);
+cyl(.022,.022,.01,GLASS,drone,0,-.07,.245).rotation.x=Math.PI/2;
+// ---------- 02 motor pump (right)
+const S2=station(3,-18,[1.1,.85,2.0]);plaque(S2,'RUL-02 · Motor-pump','Sensor data → remaining life',-1);
+const mp=new THREE.Group();mp.position.set(0,.85,0);S2.g.add(mp);
+rbox(.7,.05,1.7,.01,DMETAL,mp,0,.025,0);
+const motor=cyl(.2,.2,.62,PAINT,mp,0,.27,-.25,40);motor.rotation.x=Math.PI/2;
+for(let i=0;i<9;i++){const fn=cyl(.215,.215,.02,PAINT,mp,0,.27,-.5+i*.06,40);fn.rotation.x=Math.PI/2;}
+const cap=cyl(.18,.2,.08,DMETAL,mp,0,.27,-.6,40);cap.rotation.x=Math.PI/2;
+rbox(.16,.12,.18,.01,PAINT,mp,0,.5,-.25);rbox(.32,.06,.5,.01,PAINT,mp,0,.08,-.25);
+const shaft=cyl(.03,.03,.22,METAL,mp,0,.27,.15,16);shaft.rotation.x=Math.PI/2;
+const coup=cyl(.06,.06,.08,DMETAL,mp,0,.27,.16,24);coup.rotation.x=Math.PI/2;
+const vol=cyl(.19,.19,.16,METAL,mp,0,.27,.38,48);vol.rotation.x=Math.PI/2;
+cyl(.05,.05,.35,METAL,mp,0,.5,.38,24);cyl(.08,.08,.03,METAL,mp,0,.67,.38,24);
+const inl=cyl(.05,.05,.2,METAL,mp,0,.27,.55,24);inl.rotation.x=Math.PI/2;cyl(.08,.08,.03,METAL,mp,0,.27,.64,24).rotation.x=Math.PI/2;
+rbox(.07,.05,.07,.008,phys({color:0x2a2c30,roughness:.4,clearcoat:.5}),mp,.0,.49,-.05);
+const sled=add(new THREE.SphereGeometry(.009,10,8),std(0x2f8bff,.3,0,{emissive:0x2f8bff,emissiveIntensity:2.5}),mp,.0,.52,-.05);
+const cable=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,.5,-.08),new THREE.Vector3(.1,.55,-.25),new THREE.Vector3(.2,.3,-.6),new THREE.Vector3(.3,.05,-.8)]),40,.007,8),std(0x111111,.6));cable.castShadow=true;mp.add(cable);
+// ---------- 03 olive vitrine (left)
+const S3=station(-3,-28);plaque(S3,'OLV-03 · Olive leaf AI','Healthy · Aculus · Peacock spot',1);
+const glassBox=new THREE.Mesh(new RoundedBoxGeometry(.95,.95,.95,4,.01),GLASS);glassBox.position.set(0,1.0+.475,0);S3.g.add(glassBox);
+const branch=new THREE.Group();branch.position.set(0,1.0,0);S3.g.add(branch);
+const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.05,.02,0),new THREE.Vector3(-.02,.25,.02),new THREE.Vector3(.06,.5,-.03),new THREE.Vector3(.18,.75,.02)]);
+add(new THREE.TubeGeometry(curve,60,.012,8),BARK,branch);
+add(new THREE.CylinderGeometry(.12,.14,.04,32),std(0x2a2a2a,.5),branch,0,.02,0);
+const leafG=new THREE.SphereGeometry(1,16,10);
+for(let i=0;i<30;i++){const t=.1+i*.03;const p=curve.getPoint(Math.min(.98,t)),tg=curve.getTangent(Math.min(.98,t));
+  const lf=new THREE.Mesh(leafG,i%3?LEAF:LEAF2);lf.scale.set(.08,.004,.024);lf.castShadow=true;
+  const side=i%2?1:-1;lf.position.copy(p);const ang=side*(.9+Math.random()*.3);
+  lf.rotation.set(Math.random()*.4-.2,i*2.1,ang*.55);lf.translateX(.075);branch.add(lf);
+  if(i===7||i===12||i===16){const sp=new THREE.Mesh(new THREE.SphereGeometry(.007,8,6),std(0x3e2a1c,.6));sp.position.copy(lf.position);sp.position.y+=.005;branch.add(sp);}}
+for(let i=0;i<5;i++){const p=curve.getPoint(.35+i*.12);const o=add(new THREE.SphereGeometry(.018,16,12),phys({color:0x2a1b2d,roughness:.2,clearcoat:1}),branch,p.x+.03,p.y-.03,p.z+.02);o.scale.set(1,1.25,1);}
+const phoneScreen=tex(360,740,(x,w,h)=>{x.fillStyle='#f6f6f1';x.fillRect(0,0,w,h);x.fillStyle='#1f2318';x.font=f(F1,30);x.fillText('OliveScan',24,60);
+  x.fillStyle='#9fb084';x.fillRect(24,90,w-48,300);x.fillStyle='#4f6b3a';for(let i=0;i<8;i++){x.save();x.translate(60+i*34,150+Math.sin(i)*60+i*20);x.rotate(.6+i*.2);x.beginPath();x.ellipse(0,0,40,9,0,0,7);x.fill();x.restore();}
+  x.strokeStyle='#c2452d';x.lineWidth=4;x.strokeRect(150,200,90,90);
+  x.fillStyle='#c2452d';x.font=f(F1,34);x.fillText('Peacock spot',24,450);x.fillStyle='#5f6552';x.font=f(F2,24);x.fillText('averaged over 6 leaf crops',24,488);
+  [['Healthy',.12,'#3f9b5a'],['Aculus',.02,'#d39a1c'],['Peacock spot',.86,'#c2452d']].forEach(([n,v,c],i)=>{const y=540+i*56;x.fillStyle='#1f2318';x.font=f(F2,22);x.fillText(n,24,y);x.fillStyle='#e3e4da';x.fillRect(24,y+10,w-48,12);x.fillStyle=c;x.fillRect(24,y+10,(w-48)*v,12);});});
+const phone=new THREE.Group();phone.position.set(.42,1.0,.5);phone.rotation.set(-.2,1.15,0);S3.g.add(phone);
+rbox(.09,.185,.01,.012,phys({color:0x111214,roughness:.2,metalness:.4,clearcoat:1}),phone,0,.1,0);
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(.082,.168),new THREE.MeshBasicMaterial({map:phoneScreen,toneMapped:false}));scr.position.set(0,.1,.0055);phone.add(scr);
+rbox(.07,.02,.06,.005,DMETAL,phone,0,.005,-.02);
+// ---------- 04 Sanad (right)
+const S4=station(3,-38);plaque(S4,'SND-04 · Sanad 4.0','Posture-sensing ergonomic belt',-1);
+const bust=new THREE.Group();bust.position.set(0,1.0,0);bust.rotation.y=-.9;S4.g.add(bust);
+cyl(.012,.012,.25,METAL,bust,0,.125,0,12);cyl(.09,.1,.02,DMETAL,bust,0,.01,0,32);
+const prof=[[0,0],[.13,0],[.15,.04],[.165,.13],[.155,.25],[.14,.34],[.15,.45],[.17,.56],[.165,.64],[.12,.7],[.055,.73],[.045,.8],[0,.8]].map(([r,y])=>new THREE.Vector2(r,y));
+const torso=add(new THREE.LatheGeometry(prof,64),BUST,bust,0,.25,0);torso.scale.set(1,1,.72);
+const beltG=new THREE.CylinderGeometry(.152,.15,.075,64,1,true);const belt=add(beltG,std(0x2b2e33,.9,0,{side:THREE.DoubleSide}),bust,0,.25+.33,0);belt.scale.set(1.03,1,.75);
+rbox(.05,.04,.012,.004,METAL,bust,0,.58,.115);
+const mod=new THREE.Group();mod.position.set(.085,.58,.105);mod.rotation.y=.55;bust.add(mod);
+rbox(.09,.06,.03,.008,WHITEPL,mod,0,0,0);
+const led=add(new THREE.SphereGeometry(.006,10,8),std(0x30d158,.3,0,{emissive:0x30d158,emissiveIntensity:3}),mod,.03,.015,.016);
+// ---------- 05 connected bus station (left)
+const S5=station(-3,-48,[1.9,.9,1.4]);plaque(S5,'BUS-05 · Smart bus station','ESP32 · Arduino · AI speech · Flutter',1);
+const shm=new THREE.Group();shm.position.set(0,.9,0);shm.rotation.y=Math.PI/2;S5.g.add(shm);
+rbox(1.7,.03,1.1,.008,std(0xb8ad97,.8),shm,0,.015,0);
+for(const x of[-.7,.7])for(const z of[-.35,.35])cyl(.012,.012,.62,METAL,shm,x,.34,z,10);
+rbox(1.6,.035,.85,.008,WHITEPL,shm,0,.66,0);rbox(1.6,.012,.86,.004,phys({color:0x1f5fbf,roughness:.4,clearcoat:.4}),shm,0,.64,0);
+add(new THREE.BoxGeometry(1.45,.5,.01),GLASS,shm,0,.35,-.36);
+rbox(.8,.03,.14,.006,std(0x8a6a45,.6),shm,0,.16,-.22);
+const kk=new THREE.Group();kk.position.set(.68,.03,.32);kk.rotation.y=-.5;shm.add(kk);
+rbox(.2,.5,.08,.01,phys({color:0x24282e,roughness:.35,clearcoat:.5}),kk,0,.25,0);
+const kioskT=tex(240,380,(x,w,h)=>{x.fillStyle='#0d1726';x.fillRect(0,0,w,h);x.fillStyle='#1f5fbf';x.fillRect(0,0,w,46);x.fillStyle='#fff';x.font=f(F1,22);x.fillText('Smart Station',14,31);
+  [['12','4 min'],['7','9 min'],['15','14 min']].forEach(([l,m],i)=>{const y=96+i*58;x.fillStyle='#ffb000';x.fillRect(14,y-26,40,36);x.fillStyle='#111';x.font=f(F1,22);x.fillText(l,20,y);x.fillStyle='#8fd3ff';x.font=f(F2,22);x.fillText(m,120,y);});
+  x.fillStyle='#16243a';x.fillRect(14,280,212,80);x.strokeStyle='#5aa9ff';x.lineWidth=4;x.beginPath();for(let i=0;i<=20;i++){const xx=30+i*9,yy=320+Math.sin(i*.9)*14*Math.abs(Math.sin(i*.35));i?x.lineTo(xx,yy):x.moveTo(xx,yy);}x.stroke();});
+const ks=new THREE.Mesh(new THREE.PlaneGeometry(.16,.27),new THREE.MeshBasicMaterial({map:kioskT,toneMapped:false}));ks.position.set(0,.29,.041);kk.add(ks);
+// ---------- 06 smart speed bump (right)
+const S6=station(3,-58,[1.1,.85,2.1]);plaque(S6,'SPD-06 · Smart speed bump','Arduino · sensors · Angular dashboard',-1);
+const rd=new THREE.Group();rd.position.set(0,.85,0);S6.g.add(rd);
+const asphT=tex(256,512,(x,w,h)=>{x.fillStyle='#3d4045';x.fillRect(0,0,w,h);for(let i=0;i<3000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,255,255,.06)';x.fillRect(Math.random()*w,Math.random()*h,2,2);}x.fillStyle='#ededed';x.fillRect(w/2-4,30,8,150);x.fillRect(w/2-4,330,8,150);x.fillRect(6,0,6,h);x.fillRect(w-12,0,6,h);});
+rbox(.95,.08,1.95,.01,std(0xffffff,.85,0,{map:asphT}),rd,0,.04,0);
+const chevT=tex(256,64,(x,w,h)=>{for(let i=0;i<9;i++){x.fillStyle=i%2?'#111':'#f4c20d';x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32+32,0);x.lineTo(i*32+16,h);x.lineTo(i*32-16,h);x.fill();}});
+const bm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.93,32),std(0xffffff,.5,0,{map:chevT}));bm.rotation.z=Math.PI/2;bm.position.set(0,.065,.15);bm.scale.set(1,1,.7);bm.castShadow=true;rd.add(bm);
+const bled=add(new THREE.BoxGeometry(.9,.012,.012),std(0x330000,.4,0,{emissive:0xff2a1a,emissiveIntensity:2}),rd,0,.09,.24);
+cyl(.012,.012,.62,METAL,rd,.42,.39,-.25,10);rbox(.11,.07,.05,.008,WHITEPL,rd,.38,.7,-.25);
+add(new THREE.SphereGeometry(.012,10,8),phys({color:0x0b0d10,roughness:.1,clearcoat:1}),rd,.38,.7,-.222);
+const gled=add(new THREE.SphereGeometry(.006,8,6),std(0x30d158,.3,0,{emissive:0x30d158,emissiveIntensity:3}),rd,.41,.725,-.222);
+// ---------- 07 helmet detection (left)
+const S7=station(-3,-68);plaque(S7,'HLM-07 · Helmet detection','Smart camera · computer vision',1);
+const hh=new THREE.Group();hh.position.set(-.12,1.0,.18);hh.rotation.y=.6;S7.g.add(hh);
+const HAT=phys({color:0xf2b705,roughness:.28,clearcoat:.9,clearcoatRoughness:.15});
+const dome=add(new THREE.SphereGeometry(.19,48,24,0,Math.PI*2,0,Math.PI*.5),HAT,hh,0,.02,0);dome.scale.set(1,1.05,1.15);
+const brim=add(new THREE.CylinderGeometry(.24,.25,.018,48),HAT,hh,0,.022,.04);brim.scale.set(1,1,1.2);
+add(new THREE.BoxGeometry(.035,.012,.36),HAT,hh,0,.205,0).rotation.x=0;
+const camG=new THREE.Group();camG.position.set(.3,1.0,-.42);camG.scale.setScalar(1.35);S7.g.add(camG);
+cyl(.018,.018,.55,METAL,camG,0,.275,0,12);
+const ch=new THREE.Group();ch.position.set(0,.56,0);ch.rotation.set(-.4,-.6,0);camG.add(ch);
+rbox(.11,.09,.24,.02,WHITEPL,ch,0,0,0);rbox(.13,.015,.28,.006,WHITEPL,ch,0,.055,-.01);
+const lens=cyl(.032,.032,.02,phys({color:0x0b0d10,roughness:.1,clearcoat:1}),ch,0,0,.125,24);lens.rotation.x=Math.PI/2;
+const hled=add(new THREE.SphereGeometry(.006,8,6),std(0x30d158,.3,0,{emissive:0x30d158,emissiveIntensity:3}),ch,.035,.03,.121);
+// ---------- 08 wall of credentials (left wall)
+function framed(title,sub,meta,z,y,acc){const g=new THREE.Group();g.position.set(-W/2+.04,y,z);g.rotation.y=Math.PI/2;scene.add(g);
+  rbox(1.5,1.05,.04,.006,FRAME,g,0,0,0);
+  const t=tex(1000,660,(x,w,h)=>{x.fillStyle='#fbfaf6';x.fillRect(0,0,w,h);x.strokeStyle='#e7e3da';x.lineWidth=2;x.strokeRect(40,40,w-80,h-80);
+    x.fillStyle=acc;x.fillRect(90,110,60,6);x.fillStyle='#111214';x.font=f(F1,76);x.fillText(T(title),90,220);
+    x.fillStyle='#1f2226';x.font=f(F2,50).replace('400','500');sub.forEach((s,i)=>x.fillText(T(s),90,310+i*62));x.fillStyle='#45494f';x.font=f(F2,38).replace('400','500');x.fillText(T(meta),90,h-110);});
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.9),std(0xffffff,.8,0,{map:t}));p.position.z=.022;g.add(p);
+  const sp=new THREE.SpotLight(0xfff3e0,22,0,.32,.7,2);sp.position.set(-W/2+2.2,H-.3,z);sp.target.position.set(-W/2,y,z);scene.add(sp,sp.target);}
+framed('EPI Digital School',['Engineering degree','IoT & Robotic Programming'],'Sousse · final year 2026–2027',-77.4,2.55,'#2747c9');
+framed('AIOT Labs',['Internship','AI for olive tree health'],'Supervised by Mr. Adem Ben Slama',-79.9,2.55,'#2747c9');
+framed('TOEIC',['Listening & Reading','955 / 990'],'December 2026',-77.4,1.3,'#2747c9');
+framed('Ozeol',['International commercial','Client relations'],'February – August 2024',-79.9,1.3,'#2747c9');
+// ---------- portrait at the entrance (right wall)
+{const g=new THREE.Group();g.position.set(W/2-.04,2.2,-8.4);g.rotation.y=-Math.PI/2;g.scale.setScalar(1.3);scene.add(g);
+  rbox(1.34,1.64,.05,.008,FRAME,g,0,0,0);
+  const mat=new THREE.Mesh(new THREE.PlaneGeometry(1.24,1.54),std(0xfbfaf6,.9));mat.position.z=.027;g.add(mat);
+  const pt=new THREE.TextureLoader().load('portrait.jpg');pt.colorSpace=THREE.SRGBColorSpace;pt.anisotropy=8;
+  const ph=new THREE.Mesh(new THREE.PlaneGeometry(1.04,1.3),std(0xffffff,.55,0,{map:pt,emissive:0xffffff,emissiveMap:pt,emissiveIntensity:.12}));ph.position.set(0,.04,.029);g.add(ph);
+  const cap=tex(800,120,(x,w,h)=>{x.fillStyle='#16181b';x.font=f(F1,46);x.fillText('Imen Hamdi',0,50);x.fillStyle='#55595f';x.font=f(F2,32).replace('400','500');x.fillText(T('IoT & Robotics engineering student · Sousse'),0,100);});
+  const c=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.18),std(0xffffff,.9,0,{map:cap,transparent:true}));c.position.set(.02,-1.0,.0);g.add(c);
+  const sp=new THREE.SpotLight(0xfff3e0,26,0,.36,.7,2);sp.position.set(W/2-2.4,H-.3,-8.4);sp.target.position.set(W/2,2.1,-8.4);scene.add(sp,sp.target);}
+// ---------- 06 end wall
+{const t=tex(2400,1200,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#16181b';x.font=f(F1,170);x.fillText('Imen Hamdi',140,520);x.fillStyle='#4a4e55';x.font=f(F2,74);T('IoT & Robotics engineer · open to a PFE internship, 2027').split(' · ').forEach((ln,i)=>x.fillText(ln,140,660+i*96));x.fillStyle='#2747c9';x.font=f(F2,74);x.fillText('imenhamdi.iot@gmail.com',140,900);});
+  const p=new THREE.Mesh(new THREE.PlaneGeometry(8,4),std(0xffffff,.9,0,{map:t,transparent:true}));p.position.set(-.6,2.6,-L+6.02);p.scale.setScalar(.85);scene.add(p);
+  const sp=new THREE.SpotLight(0xfff3e0,40,0,.6,.8,2);sp.position.set(0,H-.2,-L+12);sp.target.position.set(0,2.4,-L+6);scene.add(sp,sp.target);}
+prog(70);
+// ---------- camera path, driven by scroll
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const ST=mobile?[
+ [V(0,1.75,7),V(0,1.5,-20)],[V(-.2,1.75,-4.2),V(-3,1.45,-8)],[V(.2,1.7,-13.8),V(3,1.2,-18)],[V(-.2,1.7,-24.2),V(-3,1.45,-28)],[V(.2,1.7,-34),V(3,1.55,-38)],[V(-.2,1.75,-44.2),V(-3,1.4,-48)],[V(.2,1.7,-53.8),V(3,1.15,-58)],[V(-.2,1.75,-64.2),V(-3,1.35,-68)],[V(1.6,1.9,-78.6),V(-6,1.9,-78.6)],[V(-.4,2.35,-74.5),V(-.4,2.35,-92)]]
+:[
+ [V(0,1.75,6),V(-1.8,1.5,-20)],[V(.6,1.65,-5.2),V(-3,1.35,-8)],[V(-.6,1.6,-15.2),V(3,1.15,-18)],[V(.6,1.6,-25.2),V(-3,1.4,-28)],[V(-.6,1.6,-35.2),V(3,1.5,-38)],[V(.6,1.65,-45.2),V(-3,1.4,-48)],[V(-.6,1.6,-55.2),V(3,1.15,-58)],[V(.6,1.6,-65.2),V(-3,1.3,-68)],[V(.6,1.9,-80.1),V(-6,1.9,-80.1)],[V(1.8,2,-80),V(1.8,2.4,-92)]];
+const secs=[...document.querySelectorAll('section')];
+let target=0,cur=0;
+function scrollP(){const y=scrollY+innerHeight/2;for(let i=0;i<secs.length-1;i++){const a=secs[i].offsetTop+secs[i].offsetHeight/2,b=secs[i+1].offsetTop+secs[i+1].offsetHeight/2;if(y<b)return i+Math.max(0,(y-a)/(b-a));}return secs.length-1;}
+const hdr=document.querySelector('header');addEventListener('scroll',()=>{target=scrollP();hdr.classList.toggle('away',scrollY>40);},{passive:true});
+const ease=x=>x*x*(3-2*x);
+const wallP=new THREE.Vector3();const pos=new THREE.Vector3(),look=new THREE.Vector3(),mouse={x:0,y:0};
+addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.clientY/innerHeight-.5;});
+function place(p){const i=Math.min(ST.length-2,Math.floor(p)),k=ease(Math.min(1,p-i));pos.lerpVectors(ST[i][0],ST[i+1][0],k);look.lerpVectors(ST[i][1],ST[i+1][1],k);
+  // swing the walk slightly toward the hall centre between stops so it never clips a pedestal
+  pos.x*=1-Math.sin(k*Math.PI)*.6;}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<760?52:40;cam.updateProjectionMatrix();}
+addEventListener('resize',()=>{resize();target=scrollP();});resize();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+target=cur=scrollP();
+const clock=new THREE.Clock();
+function frame(){const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+  cur+=(target-cur)*(reduce?1:Math.min(1,dt*3.2));
+  place(cur);
+  cam.position.copy(pos);if(!reduce&&!mobile){cam.position.x+=mouse.x*.15;cam.position.y-=mouse.y*.08;}
+  cam.lookAt(look);
+  if(mobile){const k=Math.min(1,cur);cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*(-.2+.47*k),innerWidth,innerHeight);}
+  else{const k=Math.min(1,cur),e=Math.min(1,Math.max(0,(cur-(ST.length-2))*2));let dx=-innerWidth*.2*(1-k);
+    if(e>0){cam.clearViewOffset();cam.updateMatrixWorld();wallP.set(-3.55,2.6,-L+6.02).project(cam);const sx=(wallP.x+1)/2*innerWidth;dx+=(sx-64)*e;}
+    cam.setViewOffset(innerWidth,innerHeight,dx,0,innerWidth,innerHeight);}
+  if(!reduce){drone.position.y=1.5+Math.sin(t*1.4)*.025;drone.rotation.z=Math.sin(t*.9)*.03;props.forEach((p,i)=>p.rotation.y=t*40+i);
+    coup.rotation.y=t*8;bled.material.emissiveIntensity=Math.sin(t*6)>0?2.6:.3;gled.material.emissiveIntensity=1.5+Math.sin(t*4)*1.4;hled.material.emissiveIntensity=Math.sin(t*3)>0?3:.5;sled.material.emissiveIntensity=Math.sin(t*5)>0?3:.4;led.material.emissiveIntensity=1.5+Math.sin(t*3)*1.4;bust.rotation.y=-.9+Math.sin(t*.25)*.12;}
+  renderer.render(scene,cam);requestAnimationFrame(frame);}
+prog(100);
+requestAnimationFrame(()=>{frame();setTimeout(()=>$('load').classList.add('off'),250);});
 </script>
 </body>
 </html>
