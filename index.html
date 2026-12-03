@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Imen Hamdi">
+<meta name="copyright" content="© 2026 Imen Hamdi. All rights reserved.">
 <title>Imen Hamdi · Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -55,6 +57,7 @@ section.r{justify-content:flex-end}
 .list span{display:block;font-size:14px;color:var(--mut)}
 .me{display:flex;align-items:center;gap:12px;margin:0 0 16px}.me img{width:56px;height:56px;border-radius:50%;object-fit:cover}.me b{display:block;font-weight:500;line-height:1.2}.me span{font-size:13px;color:var(--mut)}
 .heroimg{display:none;width:72px;height:72px;border-radius:50%;object-fit:cover;margin-bottom:16px;box-shadow:0 8px 20px -10px #0006}
+.copy{font-size:12px;color:var(--mut);margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 .mail{font-size:15px;color:var(--mut);margin-top:12px;user-select:all}
 .lang{display:flex;gap:2px;border:1px solid var(--ink);border-radius:999px;padding:3px}
 .lang button{min-width:40px;min-height:36px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer}
@@ -170,7 +173,7 @@ section.r{justify-content:flex-end}
     <div class="card"><div class="me"><img src="me.jpg" alt="Imen Hamdi" width="56" height="56"><div><b>Imen Hamdi</b><span>IoT &amp; Robotics engineering student</span></div></div><p class="num">09 · Contact</p><h2>Let's build what comes next</h2>
       <p>I am looking for a final-year internship (PFE) in 2027, in IoT, embedded systems or applied AI.</p>
       <div class="acts"><a class="btn acc" href="mailto:imenhamdi.iot@gmail.com">Email me</a><button class="btn" id="copy">Copy email</button></div>
-      <p class="mail">imenhamdi.iot@gmail.com</p></div>
+      <p class="copy">© 2026 Imen Hamdi. All rights reserved.</p></div>
   </section>
 </main>
 <div class="demo" id="demo" hidden role="dialog" aria-modal="true" aria-labelledby="dname">
@@ -191,7 +194,7 @@ document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',(
 const closeDemo=()=>{$('demo').hidden=true;$('dframe').src='about:blank';};
 $('dclose').addEventListener('click',closeDemo);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('demo').hidden)closeDemo();});
-$('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('imenhamdi.iot@gmail.com');e.target.textContent=document.documentElement.lang==='fr'?'Copié':'Copied';}catch(_){e.target.textContent=document.documentElement.lang==='fr'?'Sélectionnez l’adresse ci-dessous':'Select the address below';}});
+$('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('imenhamdi.iot@gmail.com');e.target.textContent=document.documentElement.lang==='fr'?'Copié':'Copied';}catch(_){e.target.textContent='imenhamdi.iot@gmail.com';}});
 
 window.FR={
 "Work":"Projets","Background":"Parcours","Contact":"Contact","Email me":"M’écrire","Preparing the exhibition":"Préparation de l’exposition",
@@ -231,7 +234,7 @@ window.FR={
 "Embedded systems":"Systèmes embarqués",
 "IoT &amp; Robotics engineering student":"Étudiante ingénieure en IoT &amp; robotique","09 · Contact":"09 · Contact","Let's build what comes next":"Construisons la suite ensemble",
 "I am looking for a final-year internship (PFE) in 2027, in IoT, embedded systems or applied AI.":"Je recherche un stage de fin d’études (PFE) en 2027, en IoT, systèmes embarqués ou IA appliquée.",
-"Copy email":"Copier l’e-mail","Copied":"Copié","Select the address below":"Sélectionnez l’adresse ci-dessous",
+"Copy email":"Copier l’e-mail","© 2026 Imen Hamdi. All rights reserved.":"© 2026 Imen Hamdi. Tous droits réservés.","Copied":"Copié","Select the address below":"Sélectionnez l’adresse ci-dessous",
 "Back to the gallery":"Retour à la galerie","← Gallery":"← Galerie",
 "Remaining useful life prediction":"Prédiction de la durée de vie résiduelle","Olive leaf disease AI":"IA des maladies de l’olivier","Connected bus station":"Station de bus connectée","Smart speed bump":"Ralentisseur intelligent","Helmet detection camera":"Caméra de détection du casque",
 "Portrait of Imen Hamdi":"Portrait d’Imen Hamdi",
