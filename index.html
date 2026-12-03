@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Imen Hamdi">
 <meta name="copyright" content="© 2026 Imen Hamdi. All rights reserved.">
+<!-- Visitor statistics (GoatCounter: no cookies, no personal data) -->
+<script data-goatcounter="https://imenhamdi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <title>Imen Hamdi · Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -185,12 +187,14 @@ const $=id=>document.getElementById(id);
 // cards reveal + nav
 const secs=[...document.querySelectorAll('section')];
 $('prog').innerHTML=secs.map(s=>`<a href="#${s.id}" title="${s.id}"></a>`).join('');
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelector('.card').classList.add('in');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelector('.card').classList.add('in');if(!seen.has(e.target.id)){seen.add(e.target.id);if(e.target.id!=='intro')gc('reached-'+e.target.id,'Reached: '+e.target.id);}
   const i=secs.indexOf(e.target);[...$('prog').children].forEach((a,j)=>a.classList.toggle('on',j===i));
   [...$('nav').children].forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));}}),{threshold:.5});
 secs.forEach(s=>io.observe(s));
 // demos
-document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{$('dname').textContent=b.dataset.name;$('dframe').src=`demos/${b.dataset.demo}/index.html#embed`;$('demo').hidden=false;}));
+const gc=(path,title)=>{try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path,title,event:true})}catch(_){}};
+const seen=new Set();
+document.querySelectorAll('[data-demo]').forEach(b=>b.addEventListener('click',()=>{gc('demo-'+b.dataset.demo,'Opened demo: '+b.dataset.demo);$('dname').textContent=b.dataset.name;$('dframe').src=`demos/${b.dataset.demo}/index.html#embed`;$('demo').hidden=false;}));
 const closeDemo=()=>{$('demo').hidden=true;$('dframe').src='about:blank';};
 $('dclose').addEventListener('click',closeDemo);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('demo').hidden)closeDemo();});
