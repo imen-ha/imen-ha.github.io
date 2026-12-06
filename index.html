@@ -79,6 +79,7 @@ section.r{justify-content:flex-end}
 .fallback #c{display:none}.fallback body{background:linear-gradient(#f4f2ee,#e6e2da)}
 @media(max-width:760px){
   header nav{display:none}
+  header .btn:not(.pri){display:none}
   .heroimg{display:block}
   section,section.r{align-items:flex-end;justify-content:center;padding:80px 12px 18px}
   .hero{align-items:flex-start!important;padding-top:96px}
@@ -100,6 +101,7 @@ section.r{justify-content:flex-end}
   <a class="nm" href="#intro">Imen Hamdi</a>
   <nav id="nav"><a href="#drone">Work</a><a href="#background">Background</a><a href="#contact">Contact</a></nav>
   <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="fr" aria-pressed="false">FR</button></div>
+  <a class="btn cvl" href="cv/Imen-Hamdi-CV-EN.pdf" download>Download CV</a>
   <a class="btn pri" href="mailto:imenhamdi.iot@gmail.com">Email me</a>
 </header>
 <div class="prog" id="prog" aria-hidden="true"></div>
@@ -133,36 +135,29 @@ section.r{justify-content:flex-end}
       <ul class="tags"><li>Deep learning</li><li>Image classification</li><li>Dataset balancing</li><li>Kaggle</li></ul>
       <div class="acts"><button class="btn acc" data-demo="olive-leaf" data-name="Olive leaf disease AI">Step inside the demo</button></div></div>
   </section>
-  <section id="sanad">
-    <div class="card"><p class="num">04 · Innovation competition, Nov 2026</p><h2>Sanad 4.0, a belt that protects harvesters' backs</h2>
-      <p>Women harvesting olives spend hours bent over the nets. Sanad 4.0 is a wearable belt that measures back posture and vibrates before the strain builds up.</p>
-      <p>I wrote the specifications and pitched the concept in a competition.</p>
-      <ul class="tags"><li>Wearable IoT</li><li>Sensors</li><li>Ergonomics</li><li>Social impact</li></ul>
-      <div class="acts"><button class="btn acc" data-demo="sanad" data-name="Sanad 4.0">Step inside the demo</button></div></div>
-  </section>
   <section class="r" id="bus">
-    <div class="card"><p class="num">05 · Smart city project</p><h2>A bus station you can talk to</h2>
+    <div class="card"><p class="num">04 · Smart city project</p><h2>A bus station you can talk to</h2>
       <p>A connected bus station with a screen that passengers can speak to through an AI speech assistant, or use to book their rides. Passengers who aren't comfortable with technology can simply talk to it.</p>
       <p>Every passenger also has a mobile app to check reservations, see when the bus is coming and get alerts about problems on the route.</p>
       <ul class="tags"><li>ESP32</li><li>Arduino</li><li>AI speech assistant</li><li>Flutter</li></ul>
       <div class="acts"><button class="btn acc" data-demo="bus-station" data-name="Connected bus station">Step inside the demo</button></div></div>
   </section>
   <section id="bump">
-    <div class="card"><p class="num">06 · Road safety project</p><h2>A speed bump that rises only for speeding drivers</h2>
+    <div class="card"><p class="num">05 · Road safety project</p><h2>A speed bump that rises only for speeding drivers</h2>
       <p>Sensors measure the speed of passing cars and scan their license plates. The car's dashboard shows normal information such as the weather, and alerts the driver when they exceed the limit.</p>
       <p>If the driver exceeds it a second time in a row without slowing down, a smart speed bump rises from the road ahead, then lowers again.</p>
       <ul class="tags"><li>Arduino</li><li>Speed sensors</li><li>Plate scanning</li><li>Actuators</li><li>Angular dashboard</li></ul>
       <div class="acts"><button class="btn acc" data-demo="speed-bump" data-name="Smart speed bump">Step inside the demo</button></div></div>
   </section>
   <section class="r" id="helmet">
-    <div class="card"><p class="num">07 · Industrial safety project</p><h2>A smart camera that checks for hard hats</h2>
+    <div class="card"><p class="num">06 · Industrial safety project</p><h2>A smart camera that checks for hard hats</h2>
       <p>A computer vision model that detects whether workers are wearing their safety helmets, tested on video footage.</p>
       <p>It is designed to run on a smart camera inside a construction site or an industrial plant, and to alert the supervisor when someone is in the zone without a helmet.</p>
       <ul class="tags"><li>Computer vision</li><li>Object detection</li><li>Smart camera</li><li>Workplace safety</li></ul>
       <div class="acts"><button class="btn acc" data-demo="helmet" data-name="Helmet detection camera">Step inside the demo</button></div></div>
   </section>
   <section class="r" id="background">
-    <div class="card"><p class="num">08 · Background</p><h2>Education, experience and certificates</h2>
+    <div class="card"><p class="num">07 · Background</p><h2>Education, experience and certificates</h2>
       <ul class="list">
         <li><b>EPI Digital School, Sousse</b><span>Engineering degree, IoT &amp; Robotic Programming · final year 2026–2027</span></li>
         <li><b>AIOT Labs</b><span>Internship · AI for olive tree health · supervised by Mr. Adem Ben Slama</span></li>
@@ -172,9 +167,9 @@ section.r{justify-content:flex-end}
       <ul class="tags"><li>IoT</li><li>Embedded systems</li><li>Computer vision</li><li>LabVIEW</li><li>React / Next.js</li></ul></div>
   </section>
   <section class="r" id="contact">
-    <div class="card"><div class="me"><img src="me.jpg" alt="Imen Hamdi" width="56" height="56"><div><b>Imen Hamdi</b><span>IoT &amp; Robotics engineering student</span></div></div><p class="num">09 · Contact</p><h2>Let's build what comes next</h2>
+    <div class="card"><div class="me"><img src="me.jpg" alt="Imen Hamdi" width="56" height="56"><div><b>Imen Hamdi</b><span>IoT &amp; Robotics engineering student</span></div></div><p class="num">08 · Contact</p><h2>Let's build what comes next</h2>
       <p>I am looking for a final-year internship (PFE) in 2027, in IoT, embedded systems or applied AI.</p>
-      <div class="acts"><a class="btn acc" href="mailto:imenhamdi.iot@gmail.com">Email me</a><button class="btn" id="copy">Copy email</button></div>
+      <div class="acts"><a class="btn acc" href="mailto:imenhamdi.iot@gmail.com">Email me</a><a class="btn cvl" href="cv/Imen-Hamdi-CV-EN.pdf" download>Download CV</a><button class="btn" id="copy">Copy email</button></div>
       <p class="copy">© 2026 Imen Hamdi. All rights reserved.</p></div>
   </section>
 </main>
@@ -215,36 +210,33 @@ window.FR={
 "An image classifier for healthy leaves, Aculus olearius and olive peacock spot, trained in Kaggle notebooks on a merged, balanced dataset.":"Un classifieur d’images qui distingue les feuilles saines, l’Aculus olearius et l’œil de paon, entraîné dans des notebooks Kaggle sur un jeu de données fusionné et équilibré.",
 "Field photos are split into leaf crops, each crop is classified and the results are averaged, with an honest \"uncertain\" answer when confidence is low.":"Les photos de terrain sont découpées en feuilles, chaque feuille est classée et les résultats sont moyennés, avec une réponse honnête « incertain » quand la confiance est faible.",
 "Image classification":"Classification d’images","Dataset balancing":"Équilibrage des données",
-"04 · Innovation competition, Nov 2026":"04 · Concours d’innovation, nov. 2026","Sanad 4.0, a belt that protects harvesters' backs":"Sanad 4.0, une ceinture qui protège le dos des cueilleuses",
-"Women harvesting olives spend hours bent over the nets. Sanad 4.0 is a wearable belt that measures back posture and vibrates before the strain builds up.":"Les femmes qui récoltent les olives passent des heures penchées sur les filets. Sanad 4.0 est une ceinture connectée qui mesure la posture du dos et vibre avant que la fatigue ne s’installe.",
-"I wrote the specifications and pitched the concept in a competition.":"J’ai rédigé le cahier des charges et présenté le concept lors d’un concours.",
 "Wearable IoT":"IoT portable","Sensors":"Capteurs","Ergonomics":"Ergonomie","Social impact":"Impact social",
-"05 · Smart city project":"05 · Projet ville intelligente","A bus station you can talk to":"Une station de bus à qui l’on peut parler",
+"04 · Smart city project":"04 · Projet ville intelligente","A bus station you can talk to":"Une station de bus à qui l’on peut parler",
 "A connected bus station with a screen that passengers can speak to through an AI speech assistant, or use to book their rides. Passengers who aren't comfortable with technology can simply talk to it.":"Une station de bus connectée dotée d’un écran auquel les voyageurs parlent grâce à un assistant vocal IA, ou qu’ils utilisent pour réserver leur trajet. Les personnes peu à l’aise avec la technologie peuvent simplement lui parler.",
 "Every passenger also has a mobile app to check reservations, see when the bus is coming and get alerts about problems on the route.":"Chaque voyageur dispose aussi d’une application mobile pour consulter ses réservations, savoir quand le bus arrive et être alerté des problèmes sur le trajet.",
 "AI speech assistant":"Assistant vocal IA",
-"06 · Road safety project":"06 · Projet sécurité routière","A speed bump that rises only for speeding drivers":"Un ralentisseur qui ne se lève que pour les conducteurs trop rapides",
+"05 · Road safety project":"05 · Projet sécurité routière","A speed bump that rises only for speeding drivers":"Un ralentisseur qui ne se lève que pour les conducteurs trop rapides",
 "Sensors measure the speed of passing cars and scan their license plates. The car's dashboard shows normal information such as the weather, and alerts the driver when they exceed the limit.":"Des capteurs mesurent la vitesse des voitures et lisent leur plaque d’immatriculation. Le tableau de bord affiche les informations habituelles, comme la météo, et alerte le conducteur lorsqu’il dépasse la limite.",
 "If the driver exceeds it a second time in a row without slowing down, a smart speed bump rises from the road ahead, then lowers again.":"S’il la dépasse une deuxième fois de suite sans ralentir, un ralentisseur intelligent sort de la chaussée devant lui, puis se rabaisse.",
 "Speed sensors":"Capteurs de vitesse","Plate scanning":"Lecture de plaques","Actuators":"Actionneurs","Angular dashboard":"Tableau de bord Angular",
-"07 · Industrial safety project":"07 · Projet sécurité industrielle","A smart camera that checks for hard hats":"Une caméra intelligente qui vérifie le port du casque",
+"06 · Industrial safety project":"06 · Projet sécurité industrielle","A smart camera that checks for hard hats":"Une caméra intelligente qui vérifie le port du casque",
 "A computer vision model that detects whether workers are wearing their safety helmets, tested on video footage.":"Un modèle de vision par ordinateur qui détecte si les ouvriers portent leur casque de sécurité, testé sur des vidéos.",
 "It is designed to run on a smart camera inside a construction site or an industrial plant, and to alert the supervisor when someone is in the zone without a helmet.":"Il est conçu pour fonctionner sur une caméra intelligente installée sur un chantier ou dans une usine, et pour alerter le superviseur lorsqu’une personne se trouve dans la zone sans casque.",
 "Computer vision":"Vision par ordinateur","Object detection":"Détection d’objets","Smart camera":"Caméra intelligente","Workplace safety":"Sécurité au travail",
-"08 · Background":"08 · Parcours","Education, experience and certificates":"Formation, expérience et certifications",
+"07 · Background":"07 · Parcours","Education, experience and certificates":"Formation, expérience et certifications",
 "Engineering degree, IoT &amp; Robotic Programming · final year 2026–2027":"Diplôme d’ingénieur, IoT &amp; Robotic Programming · dernière année 2026–2027",
 "Internship · AI for olive tree health · supervised by Mr. Adem Ben Slama":"Stage · IA pour la santé de l’olivier · encadré par M. Adem Ben Slama",
 "International commercial · February – August 2024":"Commerciale internationale · février – août 2024","955 / 990 · December 2026":"955 / 990 · décembre 2026",
 "Embedded systems":"Systèmes embarqués",
-"IoT &amp; Robotics engineering student":"Étudiante ingénieure en IoT &amp; robotique","09 · Contact":"09 · Contact","Let's build what comes next":"Construisons la suite ensemble",
+"IoT &amp; Robotics engineering student":"Étudiante ingénieure en IoT &amp; robotique","08 · Contact":"08 · Contact","Let's build what comes next":"Construisons la suite ensemble",
 "I am looking for a final-year internship (PFE) in 2027, in IoT, embedded systems or applied AI.":"Je recherche un stage de fin d’études (PFE) en 2027, en IoT, systèmes embarqués ou IA appliquée.",
-"Copy email":"Copier l’e-mail","© 2026 Imen Hamdi. All rights reserved.":"© 2026 Imen Hamdi. Tous droits réservés.","Copied":"Copié","Select the address below":"Sélectionnez l’adresse ci-dessous",
+"Copy email":"Copier l’e-mail","Download CV":"Télécharger mon CV","© 2026 Imen Hamdi. All rights reserved.":"© 2026 Imen Hamdi. Tous droits réservés.","Copied":"Copié","Select the address below":"Sélectionnez l’adresse ci-dessous",
 "Back to the gallery":"Retour à la galerie","← Gallery":"← Galerie",
 "Remaining useful life prediction":"Prédiction de la durée de vie résiduelle","Olive leaf disease AI":"IA des maladies de l’olivier","Connected bus station":"Station de bus connectée","Smart speed bump":"Ralentisseur intelligent","Helmet detection camera":"Caméra de détection du casque",
 "Portrait of Imen Hamdi":"Portrait d’Imen Hamdi",
 "RUL-02 · Motor-pump":"RUL-02 · Moto-pompe","Sensor data → remaining life":"Données capteurs → durée de vie","OLV-03 · Olive leaf AI":"OLV-03 · IA feuille d’olivier","Healthy · Aculus · Peacock spot":"Saine · Aculus · Œil de paon",
-"Posture-sensing ergonomic belt":"Ceinture ergonomique connectée","BUS-05 · Smart bus station":"BUS-05 · Station de bus","ESP32 · Arduino · AI speech · Flutter":"ESP32 · Arduino · IA vocale · Flutter",
-"SPD-06 · Smart speed bump":"SPD-06 · Ralentisseur","Arduino · sensors · Angular dashboard":"Arduino · capteurs · tableau de bord Angular","HLM-07 · Helmet detection":"HLM-07 · Détection du casque","Smart camera · computer vision":"Caméra intelligente · vision",
+"Posture-sensing ergonomic belt":"Ceinture ergonomique connectée","BUS-04 · Smart bus station":"BUS-04 · Station de bus","ESP32 · Arduino · AI speech · Flutter":"ESP32 · Arduino · IA vocale · Flutter",
+"SPD-05 · Smart speed bump":"SPD-05 · Ralentisseur","Arduino · sensors · Angular dashboard":"Arduino · capteurs · tableau de bord Angular","HLM-06 · Helmet detection":"HLM-06 · Détection du casque","Smart camera · computer vision":"Caméra intelligente · vision",
 "Engineering degree":"Diplôme d’ingénieur","Sousse · final year 2026–2027":"Sousse · dernière année 2026–2027","Internship":"Stage","AI for olive tree health":"IA pour la santé de l’olivier","Supervised by Mr. Adem Ben Slama":"Encadré par M. Adem Ben Slama",
 "December 2026":"Décembre 2026","International commercial":"Commerciale internationale","Client relations":"Relation client","February – August 2024":"Février – août 2024",
 "IoT & Robotics engineering student · Sousse":"Étudiante ingénieure IoT & robotique · Sousse","IoT & Robotics engineer · open to a PFE internship, 2027":"Ingénieure IoT & robotique · disponible pour un stage PFE en 2027"
@@ -254,6 +246,7 @@ function setLang(l){document.documentElement.lang=l;
     if(el.children.length===0&&el.innerHTML.trim()){if(el.dataset.en===undefined)el.dataset.en=el.innerHTML.trim();el.innerHTML=l==='fr'&&FR[el.dataset.en]?FR[el.dataset.en]:el.dataset.en;}
     for(const at of['data-name','alt','aria-label']){const v=el.getAttribute(at);if(v===null)continue;const k='en'+at.replace(/-./g,m=>m[1].toUpperCase()).replace(/^./,c=>c.toUpperCase());if(el.dataset[k]===undefined)el.dataset[k]=v;el.setAttribute(at,l==='fr'&&FR[el.dataset[k]]?FR[el.dataset[k]]:el.dataset[k]);}});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));
+  document.querySelectorAll('.cvl').forEach(c=>c.setAttribute('href','cv/Imen-Hamdi-CV-'+(l==='fr'?'FR':'EN')+'.pdf'));
   document.title=l==='fr'?'Imen Hamdi · Portfolio':'Imen Hamdi · Portfolio';
   try{localStorage.setItem('lang',l)}catch(_){}
   dispatchEvent(new Event('langchange'));}
@@ -306,7 +299,7 @@ addEventListener('langchange',()=>TEX.forEach(({c,draw,t})=>{const x=c.getContex
 const F1='700 {s}px "Schibsted Grotesk", sans-serif',F2='400 {s}px Inter, sans-serif';
 const f=(t,s)=>t.replace('{s}',s);
 // ---------- hall
-const L=98,W=12,H=6;
+const L=88,W=12,H=6;
 const floorTex=tex(512,512,(x,w,h)=>{x.fillStyle='#bdb7ad';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=Math.random();x.fillStyle=v<.5?'rgba(80,72,60,.05)':'rgba(255,255,255,.06)';x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2);}
   x.strokeStyle='rgba(60,55,48,.12)';x.lineWidth=2;x.strokeRect(0,0,w,h);});
 floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(W/4,L/4);
@@ -382,19 +375,8 @@ const phone=new THREE.Group();phone.position.set(.42,1.0,.5);phone.rotation.set(
 rbox(.09,.185,.01,.012,phys({color:0x111214,roughness:.2,metalness:.4,clearcoat:1}),phone,0,.1,0);
 const scr=new THREE.Mesh(new THREE.PlaneGeometry(.082,.168),new THREE.MeshBasicMaterial({map:phoneScreen,toneMapped:false}));scr.position.set(0,.1,.0055);phone.add(scr);
 rbox(.07,.02,.06,.005,DMETAL,phone,0,.005,-.02);
-// ---------- 04 Sanad (right)
-const S4=station(3,-38);plaque(S4,'SND-04 · Sanad 4.0','Posture-sensing ergonomic belt',-1);
-const bust=new THREE.Group();bust.position.set(0,1.0,0);bust.rotation.y=-.9;S4.g.add(bust);
-cyl(.012,.012,.25,METAL,bust,0,.125,0,12);cyl(.09,.1,.02,DMETAL,bust,0,.01,0,32);
-const prof=[[0,0],[.13,0],[.15,.04],[.165,.13],[.155,.25],[.14,.34],[.15,.45],[.17,.56],[.165,.64],[.12,.7],[.055,.73],[.045,.8],[0,.8]].map(([r,y])=>new THREE.Vector2(r,y));
-const torso=add(new THREE.LatheGeometry(prof,64),BUST,bust,0,.25,0);torso.scale.set(1,1,.72);
-const beltG=new THREE.CylinderGeometry(.152,.15,.075,64,1,true);const belt=add(beltG,std(0x2b2e33,.9,0,{side:THREE.DoubleSide}),bust,0,.25+.33,0);belt.scale.set(1.03,1,.75);
-rbox(.05,.04,.012,.004,METAL,bust,0,.58,.115);
-const mod=new THREE.Group();mod.position.set(.085,.58,.105);mod.rotation.y=.55;bust.add(mod);
-rbox(.09,.06,.03,.008,WHITEPL,mod,0,0,0);
-const led=add(new THREE.SphereGeometry(.006,10,8),std(0x30d158,.3,0,{emissive:0x30d158,emissiveIntensity:3}),mod,.03,.015,.016);
 // ---------- 05 connected bus station (left)
-const S5=station(-3,-48,[1.9,.9,1.4]);plaque(S5,'BUS-05 · Smart bus station','ESP32 · Arduino · AI speech · Flutter',1);
+const S5=station(-3,-38,[1.9,.9,1.4]);plaque(S5,'BUS-04 · Smart bus station','ESP32 · Arduino · AI speech · Flutter',1);
 const shm=new THREE.Group();shm.position.set(0,.9,0);shm.rotation.y=Math.PI/2;S5.g.add(shm);
 rbox(1.7,.03,1.1,.008,std(0xb8ad97,.8),shm,0,.015,0);
 for(const x of[-.7,.7])for(const z of[-.35,.35])cyl(.012,.012,.62,METAL,shm,x,.34,z,10);
@@ -408,7 +390,7 @@ const kioskT=tex(240,380,(x,w,h)=>{x.fillStyle='#0d1726';x.fillRect(0,0,w,h);x.f
   x.fillStyle='#16243a';x.fillRect(14,280,212,80);x.strokeStyle='#5aa9ff';x.lineWidth=4;x.beginPath();for(let i=0;i<=20;i++){const xx=30+i*9,yy=320+Math.sin(i*.9)*14*Math.abs(Math.sin(i*.35));i?x.lineTo(xx,yy):x.moveTo(xx,yy);}x.stroke();});
 const ks=new THREE.Mesh(new THREE.PlaneGeometry(.16,.27),new THREE.MeshBasicMaterial({map:kioskT,toneMapped:false}));ks.position.set(0,.29,.041);kk.add(ks);
 // ---------- 06 smart speed bump (right)
-const S6=station(3,-58,[1.1,.85,2.1]);plaque(S6,'SPD-06 · Smart speed bump','Arduino · sensors · Angular dashboard',-1);
+const S6=station(3,-48,[1.1,.85,2.1]);plaque(S6,'SPD-05 · Smart speed bump','Arduino · sensors · Angular dashboard',-1);
 const rd=new THREE.Group();rd.position.set(0,.85,0);S6.g.add(rd);
 const asphT=tex(256,512,(x,w,h)=>{x.fillStyle='#3d4045';x.fillRect(0,0,w,h);for(let i=0;i<3000;i++){x.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,255,255,.06)';x.fillRect(Math.random()*w,Math.random()*h,2,2);}x.fillStyle='#ededed';x.fillRect(w/2-4,30,8,150);x.fillRect(w/2-4,330,8,150);x.fillRect(6,0,6,h);x.fillRect(w-12,0,6,h);});
 rbox(.95,.08,1.95,.01,std(0xffffff,.85,0,{map:asphT}),rd,0,.04,0);
@@ -419,7 +401,7 @@ cyl(.012,.012,.62,METAL,rd,.42,.39,-.25,10);rbox(.11,.07,.05,.008,WHITEPL,rd,.38
 add(new THREE.SphereGeometry(.012,10,8),phys({color:0x0b0d10,roughness:.1,clearcoat:1}),rd,.38,.7,-.222);
 const gled=add(new THREE.SphereGeometry(.006,8,6),std(0x30d158,.3,0,{emissive:0x30d158,emissiveIntensity:3}),rd,.41,.725,-.222);
 // ---------- 07 helmet detection (left)
-const S7=station(-3,-68);plaque(S7,'HLM-07 · Helmet detection','Smart camera · computer vision',1);
+const S7=station(-3,-58);plaque(S7,'HLM-06 · Helmet detection','Smart camera · computer vision',1);
 const hh=new THREE.Group();hh.position.set(-.12,1.0,.18);hh.rotation.y=.6;S7.g.add(hh);
 const HAT=phys({color:0xf2b705,roughness:.28,clearcoat:.9,clearcoatRoughness:.15});
 const dome=add(new THREE.SphereGeometry(.19,48,24,0,Math.PI*2,0,Math.PI*.5),HAT,hh,0,.02,0);dome.scale.set(1,1.05,1.15);
@@ -439,10 +421,10 @@ function framed(title,sub,meta,z,y,acc){const g=new THREE.Group();g.position.set
     x.fillStyle='#1f2226';x.font=f(F2,50).replace('400','500');sub.forEach((s,i)=>x.fillText(T(s),90,310+i*62));x.fillStyle='#45494f';x.font=f(F2,38).replace('400','500');x.fillText(T(meta),90,h-110);});
   const p=new THREE.Mesh(new THREE.PlaneGeometry(1.36,.9),std(0xffffff,.8,0,{map:t}));p.position.z=.022;g.add(p);
   const sp=new THREE.SpotLight(0xfff3e0,22,0,.32,.7,2);sp.position.set(-W/2+2.2,H-.3,z);sp.target.position.set(-W/2,y,z);scene.add(sp,sp.target);}
-framed('EPI Digital School',['Engineering degree','IoT & Robotic Programming'],'Sousse · final year 2026–2027',-77.4,2.55,'#2747c9');
-framed('AIOT Labs',['Internship','AI for olive tree health'],'Supervised by Mr. Adem Ben Slama',-79.9,2.55,'#2747c9');
-framed('TOEIC',['Listening & Reading','955 / 990'],'December 2026',-77.4,1.3,'#2747c9');
-framed('Ozeol',['International commercial','Client relations'],'February – August 2024',-79.9,1.3,'#2747c9');
+framed('EPI Digital School',['Engineering degree','IoT & Robotic Programming'],'Sousse · final year 2026–2027',-67.4,2.55,'#2747c9');
+framed('AIOT Labs',['Internship','AI for olive tree health'],'Supervised by Mr. Adem Ben Slama',-69.9,2.55,'#2747c9');
+framed('TOEIC',['Listening & Reading','955 / 990'],'December 2026',-67.4,1.3,'#2747c9');
+framed('Ozeol',['International commercial','Client relations'],'February – August 2024',-69.9,1.3,'#2747c9');
 // ---------- portrait at the entrance (right wall)
 {const g=new THREE.Group();g.position.set(W/2-.04,2.2,-8.4);g.rotation.y=-Math.PI/2;g.scale.setScalar(1.3);scene.add(g);
   rbox(1.34,1.64,.05,.008,FRAME,g,0,0,0);
@@ -460,9 +442,9 @@ prog(70);
 // ---------- camera path, driven by scroll
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const ST=mobile?[
- [V(0,1.75,7),V(0,1.5,-20)],[V(-.2,1.75,-4.2),V(-3,1.45,-8)],[V(.2,1.7,-13.8),V(3,1.2,-18)],[V(-.2,1.7,-24.2),V(-3,1.45,-28)],[V(.2,1.7,-34),V(3,1.55,-38)],[V(-.2,1.75,-44.2),V(-3,1.4,-48)],[V(.2,1.7,-53.8),V(3,1.15,-58)],[V(-.2,1.75,-64.2),V(-3,1.35,-68)],[V(1.6,1.9,-78.6),V(-6,1.9,-78.6)],[V(-.4,2.35,-74.5),V(-.4,2.35,-92)]]
+ [V(0,1.75,7),V(0,1.5,-20)],[V(-.2,1.75,-4.2),V(-3,1.45,-8)],[V(.2,1.7,-13.8),V(3,1.2,-18)],[V(-.2,1.7,-24.2),V(-3,1.45,-28)],[V(-.2,1.75,-34.2),V(-3,1.4,-38)],[V(.2,1.7,-43.8),V(3,1.15,-48)],[V(-.2,1.75,-54.2),V(-3,1.35,-58)],[V(1.6,1.9,-68.6),V(-6,1.9,-68.6)],[V(-.4,2.35,-64.5),V(-.4,2.35,-82)]]
 :[
- [V(0,1.75,6),V(-1.8,1.5,-20)],[V(.6,1.65,-5.2),V(-3,1.35,-8)],[V(-.6,1.6,-15.2),V(3,1.15,-18)],[V(.6,1.6,-25.2),V(-3,1.4,-28)],[V(-.6,1.6,-35.2),V(3,1.5,-38)],[V(.6,1.65,-45.2),V(-3,1.4,-48)],[V(-.6,1.6,-55.2),V(3,1.15,-58)],[V(.6,1.6,-65.2),V(-3,1.3,-68)],[V(.6,1.9,-80.1),V(-6,1.9,-80.1)],[V(1.8,2,-80),V(1.8,2.4,-92)]];
+ [V(0,1.75,6),V(-1.8,1.5,-20)],[V(.6,1.65,-5.2),V(-3,1.35,-8)],[V(-.6,1.6,-15.2),V(3,1.15,-18)],[V(.6,1.6,-25.2),V(-3,1.4,-28)],[V(1.3,1.9,-33.4),V(-2.2,1.2,-38.4)],[V(-.6,1.6,-45.2),V(3,1.15,-48)],[V(.6,1.6,-55.2),V(-3,1.3,-58)],[V(.6,1.9,-70.1),V(-6,1.9,-70.1)],[V(1.8,2,-70),V(1.8,2.4,-82)]];
 const secs=[...document.querySelectorAll('section')];
 let target=0,cur=0;
 function scrollP(){const y=scrollY+innerHeight/2;for(let i=0;i<secs.length-1;i++){const a=secs[i].offsetTop+secs[i].offsetHeight/2,b=secs[i+1].offsetTop+secs[i+1].offsetHeight/2;if(y<b)return i+Math.max(0,(y-a)/(b-a));}return secs.length-1;}
@@ -488,7 +470,7 @@ function frame(){const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
     if(e>0){cam.clearViewOffset();cam.updateMatrixWorld();wallP.set(-3.55,2.6,-L+6.02).project(cam);const sx=(wallP.x+1)/2*innerWidth;dx+=(sx-64)*e;}
     cam.setViewOffset(innerWidth,innerHeight,dx,0,innerWidth,innerHeight);}
   if(!reduce){drone.position.y=1.5+Math.sin(t*1.4)*.025;drone.rotation.z=Math.sin(t*.9)*.03;props.forEach((p,i)=>p.rotation.y=t*40+i);
-    coup.rotation.y=t*8;bled.material.emissiveIntensity=Math.sin(t*6)>0?2.6:.3;gled.material.emissiveIntensity=1.5+Math.sin(t*4)*1.4;hled.material.emissiveIntensity=Math.sin(t*3)>0?3:.5;sled.material.emissiveIntensity=Math.sin(t*5)>0?3:.4;led.material.emissiveIntensity=1.5+Math.sin(t*3)*1.4;bust.rotation.y=-.9+Math.sin(t*.25)*.12;}
+    coup.rotation.y=t*8;bled.material.emissiveIntensity=Math.sin(t*6)>0?2.6:.3;gled.material.emissiveIntensity=1.5+Math.sin(t*4)*1.4;hled.material.emissiveIntensity=Math.sin(t*3)>0?3:.5;sled.material.emissiveIntensity=Math.sin(t*5)>0?3:.4;}
   renderer.render(scene,cam);requestAnimationFrame(frame);}
 prog(100);
 requestAnimationFrame(()=>{frame();setTimeout(()=>$('load').classList.add('off'),250);});
